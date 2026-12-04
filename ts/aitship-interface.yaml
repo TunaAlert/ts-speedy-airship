@@ -1,0 +1,6 @@
+name: Airship Interface
+description: Interface for the autopilot
+version: 0.0.1
+files:
+  - programs/airship-interface.lua
+  - startup/airship-interface.lua
