@@ -1,0 +1,6 @@
+name: Airship Autopilot
+description: The autopilot
+version: 0.0.1
+files:
+  - programs/airship-autopilot.lua
+  - startup/airship-autopilot.lua
