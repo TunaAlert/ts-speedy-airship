@@ -12,8 +12,9 @@ local function ctl_forward(set)
   
 end
 
-local turning_radius = 250
+local turn_radius = 250
 local breaking_distance = 50
+local max_allowed_deviation = 2
 
 local function find_cross_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   local m_x = (r_1 * x_2 + r_2 * x_1) / (r_1 + r_2)
@@ -113,15 +114,129 @@ local function find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
   return nil
 end
 
+local function compute_heading(d_x, d_z)
+  local l = math.sqrt(d_x*d_x + d_z*d_z)
+  local heading_x = d_x / l
+  local heading_z = d_z / l
+  heading_radians = math.acos(-heading_z)
+  if heading_x < 0 then
+    heading_radians = math.pi*2-heading_radians
+  end
+  return heading_radians * 180.0 / math.pi
+end
+
+local function find_length(path)
+  local arc_deg_1
+  local arc_deg_2
+  if path[1].dir == "left" then
+    arc_deg_1 = (path[1].from+360 - path[1].to) % 360
+  else
+    arc_deg_1 = (path[1].to+360 - path[1].from) % 360
+  end
+  if path[3].dir == "left" then
+    arc_deg_2 = (path[3].from+360 - path[3].to) % 360
+  else
+    arc_deg_2 = (path[3].to+360 - path[3].from) % 360
+  end
+
+  local d_x = path[2].x_2 - path[2].x_1
+  local d_z = path[2].y_2 - path[2].y_1
+
+  local arc_length_1 = (arc_deg_1 * math.pi / 180.0) * turn_radius
+  local arc_length_2 = (arc_deg_2 * math.pi / 180.0) * turn_radius
+  local straight_length = math.sqrt(d_x*d_x + d_z*d_z)
+
+  return arc_length_1 + arc_length_2 + straight_length
+end
+
+local function compute_path(x, z, h, t_x, t_z, t_h)
+  local h_rad = h * math.pi / 180.0
+  local t_h_rad = t_h * math.pi / 180.0
+  
+  local start_centers = [
+    {
+      x: x - math.cos(h_rad) * turn_radius,
+      z: z - math.sin(h_rad) * turn_radius,
+      dir: "left"
+    },
+    {
+      x: x + math.cos(h_rad) * turn_radius,
+      z: z + math.sin(h_rad) * turn_radius,
+      dir: "right"
+    },
+  ]
+  local end_centers = [
+    {
+      x: t_x - math.cos(t_h_rad) * turn_radius,
+      z: t_z - math.sin(t_h_rad) * turn_radius,
+      dir: "left"
+    },
+    {
+      x: t_x + math.cos(t_h_rad) * turn_radius,
+      z: t_z + math.sin(t_h_rad) * turn_radius,
+      dir: "right"
+    },
+  ]
+  
+  local path_candidates = []
+
+  for si = 1, 2 do
+    for ei = 1, 2 do
+      local x_1 = start_centers[si].x
+      local y_1 = start_centers[si].y
+      local dir_1 = start_centers[si].dir
+      local x_2 = start_centers[ei].x
+      local y_2 = start_centers[ei].y
+      local dir_2 = start_centers[ei].dir
+      local tangent = find_circles_tangent(x_1, y_1, turn_radius, dir_1, x_2, y_2, turn_radius, dir_2)
+      if tangent then
+        local t_heading = compute_heading(tangent.x_2 - tangent.x_1, tangent.y_2 - tangent.y_1)
+        local p = [
+          {
+            dir: dir_1,
+            from: h,
+            to: t_heading,
+            x: x_1,
+            y: y_1
+          },
+          tangent,
+          {
+            dir: dir_2,
+            from: t_heading,
+            to: t_h,
+            x: x_2,
+            y: y_2
+          }
+        ]
+        table.insert(1, p)
+      end
+    end
+  end
+
+  local shortest_index = 1
+  local shortest_length = find_length(path_candidates[1])
+
+  for i=2, len(path_candidates) do
+    local length = find_length(path_candidates[i])
+    if length < shortest_length then
+      shortest_index = i
+      shortest_length = length
+    end
+  end
+
+  return path_candidates[shortest_index)
+end
+
 local function navigate(target_x, target_z, target_heading)
-  ctl_forward(true)
-  sleep(1)
   local current_x, current_y, current_z, dev = gps.locate()
   local last_x = current_x
   local last_z = current_z
+  ctl_forward(true)
+  sleep(1)
+  current_x, current_y, current_z, dev = gps.locate()
   local arrived = false
-  local heading_radians = 0
-  local heading = 0
+  local heading = compute_heading(current_x - last_x, current_z - last_z)
+  local path = compute_path(current_x, current_z, heading, target_x, target_z, target_heading)
   while not arrived do
     sleep(0.05)
     current_x, current_y, current_z, dev = gps.locate()
@@ -129,15 +244,15 @@ local function navigate(target_x, target_z, target_heading)
     local delta_z = current_z - last_z
     local delta_l = math.sqrt(delta_x * delta_x + delta_z * delta_z)
     local speed = delta_l * 20
+
+    local dev_x, dev_z, dir = find_closest_point(current_x, current_z, path)
+    dev = math.sqrt(dev_x*dev_x + dev_z*dev_z)
+    if dev > max_allowed_deviation then
+      path = compute_path(current_x, current_z, heading, target_x, target_z, target_heading)
+    end
     
     if delta_l > 0 then
-      local heading_x = delta_x / delta_l
-      local heading_z = delta_z / delta_l
-      heading_radians = math.acos(-heading_z)
-      if heading_x < 0 then
-        heading_radians = math.pi*2-heading_radians
-      end
-      heading = heading_radians * 180.0 / math.pi
+      heading = compute_heading(delta_x, delta_z)
     end
     
     ctl_forward(delta_l > breaking_distance)
