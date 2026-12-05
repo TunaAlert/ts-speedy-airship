@@ -191,7 +191,7 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
   local h_rad = h * math.pi / 180.0
   local t_h_rad = t_h * math.pi / 180.0
   
-  local start_centers = [
+  local start_centers = {
     {
       x = x - math.cos(h_rad) * turn_radius,
       z = z - math.sin(h_rad) * turn_radius,
@@ -204,11 +204,11 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
       r = turn_radius,
       dir = "right"
     },
-  ]
+  }
   local end_centers
   
   if t_h then
-    end_centers = [
+    end_centers = {
       {
         x = t_x - math.cos(t_h_rad) * turn_radius,
         z = t_z - math.sin(t_h_rad) * turn_radius,
@@ -221,19 +221,19 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
         r = turn_radius,
         dir = "right"
       },
-    ]
+    }
   else
-    end_centers = [
+    end_centers = {
       {
         x = t_x - math.cos(t_h_rad) * turn_radius,
         z = t_z - math.sin(t_h_rad) * turn_radius,
         r = 0,
         dir = ""
       }
-    ]
+    }
   end
   
-  local path_candidates = []
+  local path_candidates = {}
 
   for si = 1, 2 do
     for ei = 1, 2 do
@@ -248,7 +248,7 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
       local tangent = find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
       if tangent then
         local t_heading = compute_heading(tangent.x_2 - tangent.x_1, tangent.y_2 - tangent.y_1)
-        local p = [
+        local p = {
           {
             dir = dir_1,
             from = h,
@@ -264,7 +264,7 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
             x = x_2,
             y = y_2
           }
-        ]
+        }
         table.insert(1, p)
       end
     end
