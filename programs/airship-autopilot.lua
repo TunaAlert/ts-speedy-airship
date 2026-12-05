@@ -82,6 +82,33 @@ local function find_side_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   }
 end
 
+local function find_tangent(c_x, c_y, r, dir, t_x, t_y)
+  local m_x = c_x - t_x
+  local m_y = c_y - t_y
+  local m = math.sqrt(m_x*m_x + m_y*m_y)
+
+  local a = math.arcsin(r / m)
+  local d = math.sqrt(m*m - r*r)
+
+  local w = 1
+  if dir == "right" then
+    w = -1
+  end
+
+  local f_x = d * w * m_x/m
+  local f_y = d * w * m_y/m
+
+  local d_x = f_x * math.cos(a) - f_y * math.sin(a)
+  local d_y = f_x * math.sin(a) + f_y * math.cos(a)
+
+  return {
+    x_1: t_x - d_x,
+    y_1: t_x - d_y,
+    x_2: t_x,
+    y_2: t_y
+  }
+end
+
 local function find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
   local dx = x_1 - x_2
   local dy = y_1 - y_2
@@ -103,7 +130,11 @@ local function find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
       y_larger = y_1
       r_larger = r_1
     end
-    return find_side_tangent(x_smaller, y_smaller, r_smaller, dir_1, x_smaller, y_smaller, r_smaller)
+    if r_smaller == 0 then
+      return find_tangent(x_larger, y_larger, r_larger, dir_1, x_smaller, y_smaller)
+    else
+      return find_side_tangent(x_smaller, y_smaller, r_smaller, dir_1, x_larger, y_larger, r_larger)
+    end
   elseif d > r_1 + r_2 then
     return find_cross_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   elseif d == r_1 + r_2 then
@@ -128,11 +159,13 @@ end
 local function find_length(path)
   local arc_deg_1
   local arc_deg_2
+
   if path[1].dir == "left" then
     arc_deg_1 = (path[1].from+360 - path[1].to) % 360
   else
     arc_deg_1 = (path[1].to+360 - path[1].from) % 360
   end
+
   if path[3].dir == "left" then
     arc_deg_2 = (path[3].from+360 - path[3].to) % 360
   else
@@ -157,26 +190,43 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
     {
       x: x - math.cos(h_rad) * turn_radius,
       z: z - math.sin(h_rad) * turn_radius,
+      r: turn_radius,
       dir: "left"
     },
     {
       x: x + math.cos(h_rad) * turn_radius,
       z: z + math.sin(h_rad) * turn_radius,
+      r: turn_radius,
       dir: "right"
     },
   ]
-  local end_centers = [
-    {
-      x: t_x - math.cos(t_h_rad) * turn_radius,
-      z: t_z - math.sin(t_h_rad) * turn_radius,
-      dir: "left"
-    },
-    {
-      x: t_x + math.cos(t_h_rad) * turn_radius,
-      z: t_z + math.sin(t_h_rad) * turn_radius,
-      dir: "right"
-    },
-  ]
+  local end_centers
+  
+  if t_h then
+    end_centers = [
+      {
+        x: t_x - math.cos(t_h_rad) * turn_radius,
+        z: t_z - math.sin(t_h_rad) * turn_radius,
+        r: turn_radius,
+        dir: "left"
+      },
+      {
+        x: t_x + math.cos(t_h_rad) * turn_radius,
+        z: t_z + math.sin(t_h_rad) * turn_radius,
+        r: turn_radius,
+        dir: "right"
+      },
+    ]
+  else
+    end_centers = [
+      {
+        x: t_x - math.cos(t_h_rad) * turn_radius,
+        z: t_z - math.sin(t_h_rad) * turn_radius,
+        r: 0,
+        dir: ""
+      }
+    ]
+  end
   
   local path_candidates = []
 
@@ -184,11 +234,13 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
     for ei = 1, 2 do
       local x_1 = start_centers[si].x
       local y_1 = start_centers[si].y
+      local r_1 = start_centers[si].r
       local dir_1 = start_centers[si].dir
       local x_2 = start_centers[ei].x
       local y_2 = start_centers[ei].y
+      local r_2 = start_centers[si].r
       local dir_2 = start_centers[ei].dir
-      local tangent = find_circles_tangent(x_1, y_1, turn_radius, dir_1, x_2, y_2, turn_radius, dir_2)
+      local tangent = find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
       if tangent then
         local t_heading = compute_heading(tangent.x_2 - tangent.x_1, tangent.y_2 - tangent.y_1)
         local p = [
@@ -224,7 +276,45 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
     end
   end
 
-  return path_candidates[shortest_index)
+  return path_candidates[shortest_index]
+end
+
+local function find_shortest_distace(x, z, path)
+  local d_x = x - path[1].x
+  local d_z = z - path[1].z
+  local d = math.sqrt(d_x*d_x + d_z*d_z)
+
+  local shortest_dist = d - turn_radius
+  local dir = path[1].dir
+
+  if len(path) == 3 then
+    d_x = x - path[3].x
+    d_z = z - path[3].z
+    d = math.sqrt(d_x*d_x + d_z*d_z)
+
+    if d - turn_radius < shortest_dist then
+      shortest_dist = d - turn_radius
+      dir = path[3].dir
+    end
+  end
+
+  local v_x = path[2].x_2 - path[2].x_1
+  local v_y = path[2].y_2 - path[2].y_1
+  local v = math.sqrt(v_x*v_x + v_y*v_y)
+
+  local p_x = x - path[2].x_1
+  local p_y = y - path[2].y_1
+  local p = math.sqrt(p_x*p_x + p_y*p_y)
+
+  local a = math.acos((v_x * p_x + v_y * p_y)/(v*p))
+  local t = p * math.sin(a)
+
+  if t < shortest_dist then
+    shortest_dist = t
+    dir = ""
+  end
+
+  return shortest_dist, dir
 end
 
 local function navigate(target_x, target_z, target_heading)
@@ -245,11 +335,14 @@ local function navigate(target_x, target_z, target_heading)
     local delta_l = math.sqrt(delta_x * delta_x + delta_z * delta_z)
     local speed = delta_l * 20
 
-    local dev_x, dev_z, dir = find_closest_point(current_x, current_z, path)
-    dev = math.sqrt(dev_x*dev_x + dev_z*dev_z)
+    local dev, dir = find_shortest_distace(current_x, current_z, path)
     if dev > max_allowed_deviation then
       path = compute_path(current_x, current_z, heading, target_x, target_z, target_heading)
+      dev, dir = find_shortest_distace(current_x, current_z, path)
     end
+
+    ctl_left(dir == "left")
+    ctl_right(dir == "right")
     
     if delta_l > 0 then
       heading = compute_heading(delta_x, delta_z)
