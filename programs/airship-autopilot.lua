@@ -41,10 +41,10 @@ local function find_cross_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   local t = -r_1 / r_2
   
   return {
-    x_1: m_x + d_x,
-    y_1: m_y + d_y,
-    x_2: m_x + d_x * t,
-    y_2: m_y + d_y * t
+    x_1 = m_x + d_x,
+    y_1 = m_y + d_y,
+    x_2 = m_x + d_x * t,
+    y_2 = m_y + d_y * t
   }
 end
 
@@ -75,10 +75,10 @@ local function find_side_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   local d_y = f_x * math.sin(a) + f_y * math.cos(a)
 
   return {
-    x_1: x_1 - m_x + d_x * r_1,
-    y_1: y_1 - m_y + d_y * r_1,
-    x_2: x_1 - m_x + d_x * r_2,
-    y_2: y_1 - m_y + d_y * r_2
+    x_1 = x_1 - m_x + d_x * r_1,
+    y_1 = y_1 - m_y + d_y * r_1,
+    x_2 = x_1 - m_x + d_x * r_2,
+    y_2 = y_1 - m_y + d_y * r_2
   }
 end
 
@@ -102,10 +102,10 @@ local function find_tangent(c_x, c_y, r, dir, t_x, t_y)
   local d_y = f_x * math.sin(a) + f_y * math.cos(a)
 
   return {
-    x_1: t_x - d_x,
-    y_1: t_x - d_y,
-    x_2: t_x,
-    y_2: t_y
+    x_1 = t_x - d_x,
+    y_1 = t_x - d_y,
+    x_2 = t_x,
+    y_2 = t_y
   }
 end
 
@@ -140,7 +140,12 @@ local function find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
   elseif d == r_1 + r_2 then
     local c_x = (r_1 * x_1 + r_2 * x_2) / (r_1 + r_2)
     local c_y = (r_1 * y_1 + r_2 * y_2) / (r_1 + r_2)
-    return {x_1:c_x, y_1:c_y, x_2:c_x, y_2:c_y}
+    return {
+      x_1 = c_x,
+      y_1 = c_y,
+      x_2 = c_x,
+      y_2 = c_y
+    }
   end
   return nil
 end
@@ -188,16 +193,16 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
   
   local start_centers = [
     {
-      x: x - math.cos(h_rad) * turn_radius,
-      z: z - math.sin(h_rad) * turn_radius,
-      r: turn_radius,
-      dir: "left"
+      x = x - math.cos(h_rad) * turn_radius,
+      z = z - math.sin(h_rad) * turn_radius,
+      r = turn_radius,
+      dir = "left"
     },
     {
-      x: x + math.cos(h_rad) * turn_radius,
-      z: z + math.sin(h_rad) * turn_radius,
-      r: turn_radius,
-      dir: "right"
+      x = x + math.cos(h_rad) * turn_radius,
+      z = z + math.sin(h_rad) * turn_radius,
+      r = turn_radius,
+      dir = "right"
     },
   ]
   local end_centers
@@ -205,25 +210,25 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
   if t_h then
     end_centers = [
       {
-        x: t_x - math.cos(t_h_rad) * turn_radius,
-        z: t_z - math.sin(t_h_rad) * turn_radius,
-        r: turn_radius,
-        dir: "left"
+        x = t_x - math.cos(t_h_rad) * turn_radius,
+        z = t_z - math.sin(t_h_rad) * turn_radius,
+        r = turn_radius,
+        dir = "left"
       },
       {
-        x: t_x + math.cos(t_h_rad) * turn_radius,
-        z: t_z + math.sin(t_h_rad) * turn_radius,
-        r: turn_radius,
-        dir: "right"
+        x = t_x + math.cos(t_h_rad) * turn_radius,
+        z = t_z + math.sin(t_h_rad) * turn_radius,
+        r = turn_radius,
+        dir = "right"
       },
     ]
   else
     end_centers = [
       {
-        x: t_x - math.cos(t_h_rad) * turn_radius,
-        z: t_z - math.sin(t_h_rad) * turn_radius,
-        r: 0,
-        dir: ""
+        x = t_x - math.cos(t_h_rad) * turn_radius,
+        z = t_z - math.sin(t_h_rad) * turn_radius,
+        r = 0,
+        dir = ""
       }
     ]
   end
@@ -245,19 +250,19 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
         local t_heading = compute_heading(tangent.x_2 - tangent.x_1, tangent.y_2 - tangent.y_1)
         local p = [
           {
-            dir: dir_1,
-            from: h,
-            to: t_heading,
-            x: x_1,
-            y: y_1
+            dir = dir_1,
+            from = h,
+            to = t_heading,
+            x = x_1,
+            y = y_1
           },
           tangent,
           {
-            dir: dir_2,
-            from: t_heading,
-            to: t_h,
-            x: x_2,
-            y: y_2
+            dir = dir_2,
+            from = t_heading,
+            to = t_h,
+            x = x_2,
+            y = y_2
           }
         ]
         table.insert(1, p)
