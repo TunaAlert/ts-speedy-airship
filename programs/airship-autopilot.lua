@@ -485,10 +485,7 @@ local function navigate(target_x, target_z, target_heading)
 
     current_x = nil
     while current_x ~= current_x or current_x == nil do
-      current_x, current_y, current_z, dev = pgps.locate(6, 0.2)
-      if dev > 0.1 then
-        current_x = nil
-      end
+      current_x, current_y, current_z, dev = pgps.locate(6, 0.05)
     end
 
     this_time = os.epoch() / 72000
