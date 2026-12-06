@@ -393,11 +393,13 @@ local function navigate(target_x, target_z, target_heading)
   last_z = current_z
 
   while not arrived and not aborted do
-    os.startTimer(0.05)
+    local timer = os.startTimer(0.05)
     local event, side, channel, replyChannel, message
     repeat
       event, side, channel, replyChannel, message = os.pullEvent()
     until (event == "modem_message" and channel == id and side == "front") or (event == "timer")
+
+    os.cancelTimer(timer)
 
     if event == "modem_message" then
       local cmd = parse_command(message)
