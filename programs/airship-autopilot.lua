@@ -266,6 +266,9 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
       local r_2 = end_centers[ei].r
       local dir_2 = end_centers[ei].dir
       local tangent = find_circles_tangent(x_1, z_1, r_1, dir_1, x_2, z_2, r_2, dir_2)
+      
+      print(json.encode({x_1, z_1, r_1, dir_1, x_2, z_2, r_2, dir_2, tangent}))
+
       if tangent then
         local t_heading = compute_heading(tangent.x_2 - tangent.x_1, tangent.y_2 - tangent.y_1)
         local p = {
@@ -292,8 +295,6 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
       end
     end
   end
-
-  print(json.encode(path_candidates))
 
   local shortest_index = 1
   local shortest_length = find_length(path_candidates[1])
