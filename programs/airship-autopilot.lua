@@ -474,7 +474,7 @@ local function navigate(target_x, target_z, target_heading)
     local time_delta = this_time - last_time
     last_time = this_time
 
-    if current_x == nil or current_z == nil then
+    if current_x ~= current_x or current_z ~= current_z == nil then
       local a = heading * math.pi / 180.0
       current_x = last_x + time_delta * speed * math.sin(a)
       current_z = last_z - time_delta * speed * math.cos(a)
