@@ -395,7 +395,7 @@ local function find_shortest_distace(x, z, path)
 
   local d = distance_to_segment(x, z, path[2])
 
-  if d < shortest_dist then
+  if d <= shortest_dist then
     shortest_dist = d
     dir = ""
   end
@@ -477,6 +477,7 @@ local function navigate(target_x, target_z, target_heading)
     if event == "modem_message" then
       local cmd = parse_command(message)
       aborted = cmd == "abort"
+      print("navigation aborted")
     end
 
     os.cancelTimer(timer)
