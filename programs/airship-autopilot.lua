@@ -339,7 +339,7 @@ local function parse_command(message)
   end
 
   local args = {}
-  for str in string.gmatch(message, "([^\s])") do
+  for str in string.gmatch(message, "([^\s]+)") do
     table.insert(args, str)
   end
 
