@@ -98,6 +98,10 @@ local function find_tangent(c_x, c_y, r, dir, t_x, t_y)
   local m_y = c_y - t_y
   local m = math.sqrt(m_x*m_x + m_y*m_y)
 
+  if m < r then
+    return nil
+  end
+
   local a = math.arcsin(r / m)
   local d = math.sqrt(m*m - r*r)
 
@@ -144,7 +148,7 @@ local function find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
       dir = dir_1
     end
     if r_smaller == 0 then
-      return find_tangent(x_larger, y_larger, r_larger, dir_1, x_smaller, y_smaller)
+      return find_tangent(x_larger, y_larger, r_larger, dir, x_smaller, y_smaller)
     else
       return find_side_tangent(x_smaller, y_smaller, r_smaller, dir_1, x_larger, y_larger, r_larger)
     end
