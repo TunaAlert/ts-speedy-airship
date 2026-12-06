@@ -393,6 +393,8 @@ local function navigate(target_x, target_z, target_heading)
   last_z = current_z
 
   local last_time = os.epoch() / 72000
+  local delta_l = 0
+  local speed = 0
 
   while not arrived and not aborted do
     local timer = os.startTimer(0.05)
@@ -414,10 +416,15 @@ local function navigate(target_x, target_z, target_heading)
     end
 
     current_x, current_y, current_z, dev = pgps.locate(6)
+    if current_x == nil or current_z == nil then
+      local a = heading * math.pi / 180.0
+      current_x = last_x + time_delta * speed * math.sin(a)
+      current_z = last_z - time_delta * speed * math.cos(a)
+    end
     local delta_x = current_x - last_x
     local delta_z = current_z - last_z
-    local delta_l = math.sqrt(delta_x * delta_x + delta_z * delta_z)
-    local speed = delta_l / time_delta
+    delta_l = math.sqrt(delta_x * delta_x + delta_z * delta_z)
+    speed = delta_l / time_delta
 
     if delta_l > 0 then
       heading = compute_heading(delta_x, delta_z)
