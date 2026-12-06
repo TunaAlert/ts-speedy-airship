@@ -159,7 +159,7 @@ local function find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
       return tangent
     end
     if inv then
-      return {x_1 = tangent.x_2, y_1 = tangent.y_2, x_2 = tangent.x_1, y2 = tangent.y_1}
+      return {x_1 = tangent.x_2, y_1 = tangent.y_2, x_2 = tangent.x_1, y_2 = tangent.y_1}
     end
     return tangent
   elseif d > r_1 + r_2 then
