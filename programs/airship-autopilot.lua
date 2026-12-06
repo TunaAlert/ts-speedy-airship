@@ -52,10 +52,10 @@ local function find_cross_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   local t = -r_1 / r_2
   
   return {
-    x_1 = m_x + d_x,
-    y_1 = m_y + d_y,
     x_2 = m_x + d_x * t,
-    y_2 = m_y + d_y * t
+    y_2 = m_y + d_y * t,
+    x_1 = m_x + d_x,
+    y_1 = m_y + d_y
   }
 end
 
@@ -152,7 +152,6 @@ local function find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
     local tangent
     if r_smaller == 0 then
       tangent = find_tangent(x_larger, y_larger, r_larger, dir, x_smaller, y_smaller)
-      inv = not inv
     else
       tangent = find_side_tangent(x_smaller, y_smaller, r_smaller, dir_1, x_larger, y_larger, r_larger)
     end
@@ -166,8 +165,8 @@ local function find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
   elseif d > r_1 + r_2 then
     return find_cross_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   elseif d == r_1 + r_2 then
-    local c_x = (r_1 * x_1 + r_2 * x_2) / (r_1 + r_2)
-    local c_y = (r_1 * y_1 + r_2 * y_2) / (r_1 + r_2)
+    local c_x = (r_2 * x_1 + r_1 * x_2) / (r_1 + r_2)
+    local c_y = (r_2 * y_1 + r_1 * y_2) / (r_1 + r_2)
     return {
       x_1 = c_x,
       y_1 = c_y,
