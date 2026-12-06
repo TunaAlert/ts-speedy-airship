@@ -519,7 +519,7 @@ local function navigate(target_x, target_z, target_heading)
 
     local dev, dir = find_shortest_distace(current_x, current_z, path)
 
-    print(("%d: pos=(%.1f %.1f) dev=%.1f speed=%.1f"):format(this_time-trip_start, current_x, current_z, dev, speed))
+    print(("%d: pos=(%.1f %.1f) dev=%.1f spd=%.1f hd=%d"):format(this_time-trip_start, current_x, current_z, dev, speed, heading))
 
     if dev > max_allowed_deviation then
       path = compute_path(current_x, current_z, heading, target_x, target_z, target_heading)
