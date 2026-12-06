@@ -437,7 +437,7 @@ local function navigate(target_x, target_z, target_heading)
   if not wired_modem.isOpen(id) then
     wired_modem.open(id)
   end
-  end
+  
   local current_x, current_y, current_z, dev
   while current_x ~= current_x or current_x == nil do
     current_x, current_y, current_z, dev = pgps.locate(6, 0.1)
@@ -490,19 +490,21 @@ local function navigate(target_x, target_z, target_heading)
     current_x = nil
     while current_x ~= current_x or current_x == nil do
       current_x, current_y, current_z, dev = pgps.locate(6, 0.2)
-      if dev > 0.1 then
+
+      this_time = os.epoch() / 72000
+      time_delta = this_time - last_time
+
+      delta_x = current_x - last_x
+      delta_z = current_z - last_z
+      delta_l = math.sqrt(delta_x * delta_x + delta_z * delta_z)
+      speed = delta_l / time_delta
+
+      if speed > 15 then
         current_x = nil
       end
     end
 
-    this_time = os.epoch() / 72000
-    time_delta = this_time - last_time
     last_time = this_time
-
-    delta_x = current_x - last_x
-    delta_z = current_z - last_z
-    delta_l = math.sqrt(delta_x * delta_x + delta_z * delta_z)
-    speed = delta_l / time_delta
 
     if delta_l > 0 then
       heading = compute_heading(delta_x, delta_z)
