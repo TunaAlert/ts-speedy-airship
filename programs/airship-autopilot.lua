@@ -370,12 +370,12 @@ local function parse_command(message)
 end
 
 local function navigate(target_x, target_z, target_heading)
-  local current_x, current_y, current_z, dev = gps.locate(6)
+  local current_x, current_y, current_z, dev = gps.locate(5)
   local last_x = current_x
   local last_z = current_z
   ctl_forward(true)
   sleep(3)
-  current_x, current_y, current_z, dev = gps.locate(6)
+  current_x, current_y, current_z, dev = gps.locate(5)
   
   local arrived = false
   local aborted = false
@@ -394,7 +394,7 @@ local function navigate(target_x, target_z, target_heading)
       aborted = cmd == "abort"
     end
 
-    current_x, current_y, current_z, dev = gps.locate(6)
+    current_x, current_y, current_z, dev = gps.locate(5)
     local delta_x = current_x - last_x
     local delta_z = current_z - last_z
     local delta_l = math.sqrt(delta_x * delta_x + delta_z * delta_z)
