@@ -278,7 +278,7 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
   local shortest_index = 1
   local shortest_length = find_length(path_candidates[1])
 
-  for i=2, len(path_candidates) do
+  for i=2, #path_candidates do
     local length = find_length(path_candidates[i])
     if length < shortest_length then
       shortest_index = i
@@ -297,7 +297,7 @@ local function find_shortest_distace(x, z, path)
   local shortest_dist = d - turn_radius
   local dir = path[1].dir
 
-  if len(path) == 3 then
+  if #path == 3 then
     d_x = x - path[3].x
     d_z = z - path[3].z
     d = math.sqrt(d_x*d_x + d_z*d_z)
@@ -337,18 +337,18 @@ local function parse_command(message)
     table.insert(args, str)
   end
 
-  if len(args) == 0 then
+  if #args == 0 then
     return nil
   end
 
   if args[1] == "navigate" then
-    if len(args) < 3 then
+    if #args < 3 then
       return nil
     end
     local x = tonumber(args[2])
     local z = tonumber(args[3])
     local h = nil
-    if len(args) >= 4 then
+    if #args >= 4 then
       h = tonumber(args[4])
     end
     return "navigate", x, z, h
@@ -435,7 +435,7 @@ local function standby()
     cmd = {parse_command(message)}
 
 
-    if len(cmd) > 0 then
+    if #cmd > 0 then
       if cmd[1] == "navigate" then
         navigate(cmd[2], cmd[3], cmd[4])
       end
@@ -443,9 +443,9 @@ local function standby()
   end
 end
 
-if len(arg) > 0 then
+if #arg > 0 then
   cmd = {parse_command(table.concat(arg, " "))}
-  if len(cmd) > 0 then
+  if #cmd > 0 then
     if cmd[1] == "navigate" then
       navigate(cmd[2], cmd[3], cmd[4])
     end
