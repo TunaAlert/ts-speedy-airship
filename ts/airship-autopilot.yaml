@@ -7,3 +7,5 @@ files:
 dependencies:
   - program: pgps
     version: 1.0
+  - program: json
+    version: 0.2.1

@@ -498,6 +498,7 @@ local function navigate(target_x, target_z, target_heading)
       print(("recalculating path (dev = %.2f)"):format(dev))
       path = compute_path(current_x, current_z, heading, target_x, target_z, target_heading)
       dev, dir = find_shortest_distace(current_x, current_z, path)
+      json.save(path, "/debug_path.json")
     end
 
     ctl_left(dir == "left")
