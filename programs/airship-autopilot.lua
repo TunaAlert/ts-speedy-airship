@@ -152,6 +152,7 @@ local function find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
     local tangent
     if r_smaller == 0 then
       tangent = find_tangent(x_larger, y_larger, r_larger, dir, x_smaller, y_smaller)
+      inv = not inv
     else
       tangent = find_side_tangent(x_smaller, y_smaller, r_smaller, dir_1, x_larger, y_larger, r_larger)
     end
