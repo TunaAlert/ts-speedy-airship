@@ -124,7 +124,7 @@ local function find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
   local dx = x_1 - x_2
   local dy = y_1 - y_2
   local d = math.sqrt(dx*dx + dy*dy)
-  if dir_1 == dir_2 and d > math.abs(r_1 - r_2) then
+  if (dir_1 == dir_2 or dir_2 == "") and d > math.abs(r_1 - r_2) then
     local x_smaller, y_smaller, r_smaller, x_larger, y_larger, r_larger
     if r_1 <= r_2 then
       x_smaller = x_1
