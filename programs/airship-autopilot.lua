@@ -481,17 +481,14 @@ local function navigate(target_x, target_z, target_heading)
 
     os.cancelTimer(timer)
 
-    current_x, current_y, current_z, dev = pgps.locate(6, 0.2)
+    current_x = nil
+    while current_x ~= current_x or current_x == nil do
+      current_x, current_y, current_z, dev = pgps.locate(6, 0.1)
+    end
 
     this_time = os.epoch() / 72000
     time_delta = this_time - last_time
     last_time = this_time
-
-    if current_x ~= current_x or current_z ~= current_z == nil then
-      local a = heading * math.pi / 180.0
-      current_x = last_x + time_delta * speed * math.sin(a)
-      current_z = last_z - time_delta * speed * math.cos(a)
-    end
 
     delta_x = current_x - last_x
     delta_z = current_z - last_z
