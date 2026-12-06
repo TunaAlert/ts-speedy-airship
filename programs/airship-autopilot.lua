@@ -518,6 +518,9 @@ local function navigate(target_x, target_z, target_heading)
     }
 
     local status_message = json.encode(status)
+    local handle = io.open("/debug_status.json", "w")
+    handle:write(status_message)
+    handle:close()
 
     wired_modem.transmit(interface_id, id, status_message)
   end
