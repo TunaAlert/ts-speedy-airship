@@ -400,6 +400,10 @@ local function navigate(target_x, target_z, target_heading)
     local delta_l = math.sqrt(delta_x * delta_x + delta_z * delta_z)
     local speed = delta_l * 20
 
+    local d_t_x = target_x - current_x
+    local d_t_z = target_z - current_z
+    local d_t = math.sqrt(d_t_x*d_t_x + d_t_z*d_t_z)
+
     local dev, dir = find_shortest_distace(current_x, current_z, path)
     if dev > max_allowed_deviation then
       path = compute_path(current_x, current_z, heading, target_x, target_z, target_heading)
@@ -413,7 +417,7 @@ local function navigate(target_x, target_z, target_heading)
       heading = compute_heading(delta_x, delta_z)
     end
     
-    ctl_forward(delta_l > breaking_distance)
+    ctl_forward(d_t > breaking_distance)
     arrived = speed < 0.1
 
     local status = {
