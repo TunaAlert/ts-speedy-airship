@@ -359,6 +359,27 @@ local function distance_to_arc(x, z, arc)
   end
 end
 
+local function distance_to_segment(x, z, segment)
+  local o_x = segment.x_1
+  local o_y = segment.y_1
+
+  local v_x = segment.x_2 - o_x
+  local v_y = segment.y_2 - o_y
+  local v2 = v_x*v_x + v_y*v_y
+
+  local a_x = x - o_x
+  local a_y = y - o_y
+
+  local t = (a_x*v_x + a_y*v_y) / v2
+  t = math.max(math.min(t, 1), 0)
+
+  local t_x = o_x + t * v_x
+  local t_y = o_y + t * v_y
+  local d_x = x - t_x
+  local d_y = y - t_y
+  return math.sqrt(d_x*d_x + d_y*d_y)
+end
+
 local function find_shortest_distace(x, z, path)
   local shortest_dist = distance_to_arc(x, z, path[1])
   local dir = path[1].dir
@@ -372,19 +393,10 @@ local function find_shortest_distace(x, z, path)
     end
   end
 
-  local v_x = path[2].x_2 - path[2].x_1
-  local v_y = path[2].y_2 - path[2].y_1
-  local v = math.sqrt(v_x*v_x + v_y*v_y)
+  local d = distance_to_segment(x, z, path[2])
 
-  local p_x = x - path[2].x_1
-  local p_z = z - path[2].y_1
-  local p = math.sqrt(p_x*p_x + p_z*p_z)
-
-  local a = math.acos((v_x * p_x + v_y * p_z)/(v*p))
-  local t = p * math.sin(a)
-
-  if t < shortest_dist then
-    shortest_dist = t
+  if d < shortest_dist then
+    shortest_dist = d
     dir = ""
   end
 
