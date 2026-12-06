@@ -129,7 +129,7 @@ local function find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
   local dy = y_1 - y_2
   local d = math.sqrt(dx*dx + dy*dy)
   if (dir_1 == dir_2 or dir_1 == "" or dir_2 == "") and d > math.abs(r_1 - r_2) then
-    local x_smaller, y_smaller, r_smaller, x_larger, y_larger, r_larger, dir
+    local x_smaller, y_smaller, r_smaller, x_larger, y_larger, r_larger, dir, inv
     if r_1 <= r_2 then
       x_smaller = x_1
       y_smaller = y_1
@@ -138,6 +138,7 @@ local function find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
       y_larger = y_2
       r_larger = r_2
       dir = dir_2
+      inv = false
     else
       x_smaller = x_2
       y_smaller = y_2
@@ -146,12 +147,21 @@ local function find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
       y_larger = y_1
       r_larger = r_1
       dir = dir_1
+      inv = true
     end
+    local tangent
     if r_smaller == 0 then
-      return find_tangent(x_larger, y_larger, r_larger, dir, x_smaller, y_smaller)
+      tangent = find_tangent(x_larger, y_larger, r_larger, dir, x_smaller, y_smaller)
     else
-      return find_side_tangent(x_smaller, y_smaller, r_smaller, dir_1, x_larger, y_larger, r_larger)
+      tangent = find_side_tangent(x_smaller, y_smaller, r_smaller, dir_1, x_larger, y_larger, r_larger)
     end
+    if not tangent then
+      return tangent
+    end
+    if inv then
+      return {x_1 = tangent.x_2, y_1 = tangent.y_2, x_2 = tangent.x_1, y2 = tangent.y_1}
+    end
+    return tangent
   elseif d > r_1 + r_2 then
     return find_cross_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   elseif d == r_1 + r_2 then
