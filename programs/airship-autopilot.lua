@@ -325,7 +325,7 @@ local function distance_to_arc(x, z, arc)
     if t < f then
       t = t + 360
     end
-    if (h > f and h < t or h+360 > f and h+360 < t) then
+    if (h > f and h < t) or (h+360 > f and h+360 < t) then
       return math.abs(d - turn_radius)
     else
       d_x = x - (arc.x - turn_radius * math.cos(f * math.pi / 180.0))
@@ -344,15 +344,15 @@ local function distance_to_arc(x, z, arc)
     if t > f then
       f = f + 360
     end
-    if (h < f and h > t or h+360 < f and h+360 > t) then
+    if (h < f and h > t) or (h+360 < f and h+360 > t) then
       return math.abs(d - turn_radius)
     else
       d_x = x - (arc.x + turn_radius * math.cos(f * math.pi / 180.0))
-      d_z = z - (arc.z - turn_radius * math.sin(f * math.pi / 180.0))
+      d_z = z + (arc.z - turn_radius * math.sin(f * math.pi / 180.0))
       local d1 = math.sqrt(d_x*d_x + d_z*d_z)
 
       d_x = x - (arc.x + turn_radius * math.cos(t * math.pi / 180.0))
-      d_z = z - (arc.z - turn_radius * math.sin(t * math.pi / 180.0))
+      d_z = z + (arc.z - turn_radius * math.sin(t * math.pi / 180.0))
       local d2 = math.sqrt(d_x*d_x + d_z*d_z)
       return math.min(d1, d2)
     end
@@ -502,6 +502,7 @@ local function navigate(target_x, target_z, target_heading)
     ctl_left(dir == "left")
     ctl_right(dir == "right")
     ctl_forward(d_t > breaking_distance)
+    print(d_t)
     arrived = speed < 0.1
 
     local status = {
