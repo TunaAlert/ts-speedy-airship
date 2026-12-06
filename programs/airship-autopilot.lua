@@ -187,6 +187,8 @@ local function find_length(path)
     else
       arc_deg_2 = (path[3].to+360 - path[3].from) % 360
     end
+  else
+    arc_deg_2 = 0
   end
 
   local d_x = path[2].x_2 - path[2].x_1
