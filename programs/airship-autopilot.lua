@@ -308,21 +308,66 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
   return path_candidates[shortest_index]
 end
 
-local function find_shortest_distace(x, z, path)
-  local d_x = x - path[1].x
-  local d_z = z - path[1].z
+local function distance_to_arc(x, z, arc)
+  local d_x = x - arc.x
+  local d_z = z - arc.z
   local d = math.sqrt(d_x*d_x + d_z*d_z)
 
-  local shortest_dist = d - turn_radius
+  local h = -math.acos(d_z) * 180.0 / math.pi
+  if d_x < 0 then
+    h = h * -1
+  end
+
+  if arc.dir == "right" then
+    h = (h + 90) % 360
+    local f = arc.from
+    local t = arc.to
+    if t < f then
+      t = t + 360
+    end
+    if (h > f and h < t or h+360 > f and h+360 < t) then
+      return math.abs(d - turn_radius)
+    else
+      d_x = x - (arc.x - turn_radius * math.cos(f * math.pi / 180.0))
+      d_z = z - (arc.z - turn_radius * math.sin(f * math.pi / 180.0))
+      local d1 = math.sqrt(d_x*d_x + d_z*d_z)
+
+      d_x = x - (arc.x - turn_radius * math.cos(t * math.pi / 180.0))
+      d_z = z - (arc.z - turn_radius * math.sin(t * math.pi / 180.0))
+      local d2 = math.sqrt(d_x*d_x + d_z*d_z)
+      return math.min(d1, d2)
+    end
+  else
+    h = (h + 270) % 360
+    local f = arc.from
+    local t = arc.to
+    if t > f then
+      f = f + 360
+    end
+    if (h < f and h > t or h+360 < f and h+360 > t) then
+      return math.abs(d - turn_radius)
+    else
+      d_x = x - (arc.x + turn_radius * math.cos(f * math.pi / 180.0))
+      d_z = z - (arc.z - turn_radius * math.sin(f * math.pi / 180.0))
+      local d1 = math.sqrt(d_x*d_x + d_z*d_z)
+
+      d_x = x - (arc.x + turn_radius * math.cos(t * math.pi / 180.0))
+      d_z = z - (arc.z - turn_radius * math.sin(t * math.pi / 180.0))
+      local d2 = math.sqrt(d_x*d_x + d_z*d_z)
+      return math.min(d1, d2)
+    end
+  end
+end
+
+local function find_shortest_distace(x, z, path)
+  local shortest_dist = distance_to_arc(x, z, path[1])
   local dir = path[1].dir
 
   if #path == 3 then
-    d_x = x - path[3].x
-    d_z = z - path[3].z
-    d = math.sqrt(d_x*d_x + d_z*d_z)
+    local d = distance_to_arc(x, z, path[3])
 
-    if d - turn_radius < shortest_dist then
-      shortest_dist = d - turn_radius
+    if d < shortest_dist then
+      shortest_dist = d
       dir = path[3].dir
     end
   end
