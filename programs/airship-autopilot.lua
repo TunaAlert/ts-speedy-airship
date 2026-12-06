@@ -348,11 +348,11 @@ local function distance_to_arc(x, z, arc)
       return math.abs(d - turn_radius)
     else
       d_x = x - (arc.x + turn_radius * math.cos(f * math.pi / 180.0))
-      d_z = z + (arc.z + turn_radius * math.sin(f * math.pi / 180.0))
+      d_z = z - (arc.z + turn_radius * math.sin(f * math.pi / 180.0))
       local d1 = math.sqrt(d_x*d_x + d_z*d_z)
 
       d_x = x - (arc.x + turn_radius * math.cos(t * math.pi / 180.0))
-      d_z = z + (arc.z + turn_radius * math.sin(t * math.pi / 180.0))
+      d_z = z - (arc.z + turn_radius * math.sin(t * math.pi / 180.0))
       local d2 = math.sqrt(d_x*d_x + d_z*d_z)
       return math.min(d1, d2)
     end
@@ -461,19 +461,20 @@ local function navigate(target_x, target_z, target_heading)
       event, side, channel, replyChannel, message = os.pullEvent()
     until (event == "modem_message" and channel == id and side == "front") or (event == "timer")
 
-    os.cancelTimer(timer)
-
-    local this_time = os.epoch() / 72000
-    local time_delta = this_time - last_time
-    last_time = this_time
-
     if event == "modem_message" then
       local cmd = parse_command(message)
       aborted = cmd == "abort"
     end
 
-    current_x, current_y, current_z, dev = pgps.locate(6)
-    if current_x == nil or current_z == nil or dev > 1 then
+    os.cancelTimer(timer)
+
+    current_x, current_y, current_z, dev = pgps.locate(6, 0.2)
+
+    local this_time = os.epoch() / 72000
+    local time_delta = this_time - last_time
+    last_time = this_time
+
+    if current_x == nil or current_z == nil then
       local a = heading * math.pi / 180.0
       current_x = last_x + time_delta * speed * math.sin(a)
       current_z = last_z - time_delta * speed * math.cos(a)
@@ -496,10 +497,8 @@ local function navigate(target_x, target_z, target_heading)
 
     local dev, dir = find_shortest_distace(current_x, current_z, path)
     if dev > max_allowed_deviation then
-      print(("recalculating path (dev = %.2f)"):format(dev))
       path = compute_path(current_x, current_z, heading, target_x, target_z, target_heading)
       dev, dir = find_shortest_distace(current_x, current_z, path)
-      json.save(path, "/debug_path.json")
     end
 
     ctl_left(dir == "left")
