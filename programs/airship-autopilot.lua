@@ -472,7 +472,7 @@ local function navigate(target_x, target_z, target_heading)
     local event, side, channel, replyChannel, message
     repeat
       event, side, channel, replyChannel, message = os.pullEvent()
-    until (event == "modem_message" and channel == id and side == "front") or (event == "timer")
+    until (event == "modem_message" and channel == id and side == "front") or (event == "timer" and side == timer)
 
     if event == "modem_message" then
       local cmd = parse_command(message)
