@@ -266,8 +266,6 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
       local r_2 = end_centers[ei].r
       local dir_2 = end_centers[ei].dir
       local tangent = find_circles_tangent(x_1, z_1, r_1, dir_1, x_2, z_2, r_2, dir_2)
-      
-      print(json.encode({x_1, z_1, r_1, dir_1, x_2, z_2, r_2, dir_2, tangent}))
 
       if tangent then
         local t_heading = compute_heading(tangent.x_2 - tangent.x_1, tangent.y_2 - tangent.y_1)
@@ -385,14 +383,15 @@ local function navigate(target_x, target_z, target_heading)
   ctl_forward(true)
   sleep(3)
   current_x, current_y, current_z, dev = pgps.locate(6)
-  
-  print(json.encode({x=current_x, z=current_z}))
 
   local arrived = false
   local aborted = false
   local heading = compute_heading(current_x - last_x, current_z - last_z)
   local path = compute_path(current_x, current_z, heading, target_x, target_z, target_heading)
   
+  last_x = current_x
+  last_z = current_z
+
   while not arrived and not aborted do
     os.startTimer(0.05)
     local event, side, channel, replyChannel, message
