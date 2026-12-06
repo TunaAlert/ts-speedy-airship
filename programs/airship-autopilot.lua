@@ -461,7 +461,7 @@ local function navigate(target_x, target_z, target_heading)
     until (event == "modem_message" and channel == id and side == "front") or (event == "timer")
 
     os.cancelTimer(timer)
-    sleep(0.1)
+    sleep(0.2)
 
     local this_time = os.epoch() / 72000
     local time_delta = this_time - last_time
