@@ -402,6 +402,7 @@ local function navigate(target_x, target_z, target_heading)
     if event == "modem_message" then
       local cmd = parse_command(message)
       aborted = cmd == "abort"
+      sleep(0.05)
     end
 
     current_x, current_y, current_z, dev = pgps.locate(6)
