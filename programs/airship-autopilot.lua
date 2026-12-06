@@ -247,16 +247,16 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
   local path_candidates = {}
 
   for si = 1, 2 do
-    for ei = 1, 2 do
+    for ei = 1, #end_centers do
       local x_1 = start_centers[si].x
-      local y_1 = start_centers[si].y
+      local z_1 = start_centers[si].z
       local r_1 = start_centers[si].r
       local dir_1 = start_centers[si].dir
-      local x_2 = start_centers[ei].x
-      local y_2 = start_centers[ei].y
-      local r_2 = start_centers[si].r
-      local dir_2 = start_centers[ei].dir
-      local tangent = find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
+      local x_2 = end_centers[ei].x
+      local z_2 = end_centers[ei].z
+      local r_2 = end_centers[si].r
+      local dir_2 = end_centers[ei].dir
+      local tangent = find_circles_tangent(x_1, z_1, r_1, dir_1, x_2, z_2, r_2, dir_2)
       if tangent then
         local t_heading = compute_heading(tangent.x_2 - tangent.x_1, tangent.y_2 - tangent.y_1)
         local p = {
@@ -265,7 +265,7 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
             from = h,
             to = t_heading,
             x = x_1,
-            y = y_1
+            z = z_1
           },
           tangent,
           {
@@ -273,7 +273,7 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
             from = t_heading,
             to = t_h,
             x = x_2,
-            y = y_2
+            z = z_2
           }
         }
         table.insert(path_candidates, p)
