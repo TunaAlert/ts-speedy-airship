@@ -293,6 +293,8 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
     end
   end
 
+  print(json.encode(path_candidates))
+
   local shortest_index = 1
   local shortest_length = find_length(path_candidates[1])
 
