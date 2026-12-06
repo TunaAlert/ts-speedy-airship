@@ -102,16 +102,17 @@ local function find_tangent(c_x, c_y, r, dir, t_x, t_y)
     return nil
   end
 
-  local a = math.asin(r / m)
-  local d = math.sqrt(m*m - r*r)
-
   local w = 1
   if dir == "right" then
     w = -1
   end
 
-  local f_x = d * w * m_x/m
-  local f_y = d * w * m_y/m
+  local a = w * math.asin(r / m)
+  local d = math.sqrt(m*m - r*r)
+
+
+  local f_x = d * m_x/m
+  local f_y = d * m_y/m
 
   local d_x = f_x * math.cos(a) - f_y * math.sin(a)
   local d_y = f_x * math.sin(a) + f_y * math.cos(a)
