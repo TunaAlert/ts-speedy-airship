@@ -386,7 +386,7 @@ local function navigate(target_x, target_z, target_heading)
   sleep(3)
   current_x, current_y, current_z, dev = gps.locate(5)
   
-  print({x=current_x, z=current_z})
+  print(json.encode({x=current_x, z=current_z}))
 
   local arrived = false
   local aborted = false
