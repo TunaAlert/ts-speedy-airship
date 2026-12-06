@@ -5,6 +5,10 @@ local wired_modem = peripheral.wrap("front")
 local id = os.getComputerID()
 local interface_id = 0
 
+local turn_radius = 250
+local breaking_distance = 50
+local max_allowed_deviation = 5
+
 local function ctl_left(set)
   redstone.setOutput("left", set)
 end
@@ -22,10 +26,6 @@ local function stop()
   ctl_left(false)
   ctl_right(false)
 end
-
-local turn_radius = 250
-local breaking_distance = 50
-local max_allowed_deviation = 2
 
 local function find_cross_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   local m_x = (r_1 * x_2 + r_2 * x_1) / (r_1 + r_2)
