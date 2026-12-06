@@ -171,7 +171,7 @@ local function compute_heading(d_x, d_z)
   local l = math.sqrt(d_x*d_x + d_z*d_z)
   local heading_x = d_x / l
   local heading_z = d_z / l
-  heading_radians = math.acos(-heading_z)
+  local heading_radians = math.acos(-heading_z)
   if heading_x < 0 then
     heading_radians = math.pi*2-heading_radians
   end
@@ -451,14 +451,14 @@ end
 local function standby()
   wired_modem.open(id)
   while true do
-    local event, side, channel, replyChannel, message
+    local event, side, channel, reply_channel, message
     repeat
-      event, side, channel, replyChannel, message = os.pullEvent("modem_message")
+      event, side, channel, reply_channel, message = os.pullEvent("modem_message")
     until channel == id and side == "front"
 
     interface_id = reply_channel
 
-    cmd = {parse_command(message)}
+    local cmd = {parse_command(message)}
 
 
     if #cmd > 0 then
@@ -470,7 +470,7 @@ local function standby()
 end
 
 if #arg > 0 then
-  cmd = {parse_command(table.concat(arg, " "))}
+  local cmd = {parse_command(table.concat(arg, " "))}
   if #cmd > 0 then
     if cmd[1] == "navigate" then
       navigate(cmd[2], cmd[3], cmd[4])
