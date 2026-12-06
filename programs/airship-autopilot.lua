@@ -254,7 +254,7 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
       local dir_1 = start_centers[si].dir
       local x_2 = end_centers[ei].x
       local z_2 = end_centers[ei].z
-      local r_2 = end_centers[si].r
+      local r_2 = end_centers[ei].r
       local dir_2 = end_centers[ei].dir
       local tangent = find_circles_tangent(x_1, z_1, r_1, dir_1, x_2, z_2, r_2, dir_2)
       if tangent then
