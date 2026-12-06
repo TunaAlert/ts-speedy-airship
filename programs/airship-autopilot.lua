@@ -17,6 +17,12 @@ local function ctl_forward(set)
   redstone.setOutput("top", set)
 end
 
+local function stop()
+  ctl_forward(false)
+  ctl_left(false)
+  ctl_right(false)
+end
+
 local turn_radius = 250
 local breaking_distance = 50
 local max_allowed_deviation = 2
@@ -417,9 +423,7 @@ local function navigate(target_x, target_z, target_heading)
 
     wired_modem.transmit(interface_id, id, status_message)
   end
-  ctl_forward(false)
-  ctl_left(false)
-  ctl_right(false)
+  stop()
 end
 
 local function standby()
@@ -450,4 +454,10 @@ if #arg > 0 then
       navigate(cmd[2], cmd[3], cmd[4])
     end
   end
+else
+  return {
+    standby = standby,
+    navigate = navigate,
+    stop = stop
+  }
 end
