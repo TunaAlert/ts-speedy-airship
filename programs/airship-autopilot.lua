@@ -442,6 +442,7 @@ local function navigate(target_x, target_z, target_heading)
   local last_z = current_z
 
   local last_time = os.epoch() / 72000
+  local trip_start = last_time
 
   ctl_forward(true)
   sleep(3)
@@ -511,6 +512,8 @@ local function navigate(target_x, target_z, target_heading)
       path = compute_path(current_x, current_z, heading, target_x, target_z, target_heading)
       dev, dir = find_shortest_distace(current_x, current_z, path)
     end
+
+    print(("%d: pos=(%.1f %.1f) dev=%.1f"):format(this_time-trip_start, current_x, current_z, dev))
 
     ctl_left(dir == "left")
     ctl_right(dir == "right")
