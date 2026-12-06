@@ -374,7 +374,7 @@ local function navigate(target_x, target_z, target_heading)
   local last_x = current_x
   local last_z = current_z
   ctl_forward(true)
-  sleep(1)
+  sleep(3)
   current_x, current_y, current_z, dev = gps.locate(6)
   
   local arrived = false
