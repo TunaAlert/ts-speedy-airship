@@ -200,7 +200,6 @@ end
 
 local function compute_path(x, z, h, t_x, t_z, t_h)
   local h_rad = h * math.pi / 180.0
-  local t_h_rad = t_h * math.pi / 180.0
   
   local start_centers = {
     {
@@ -219,6 +218,7 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
   local end_centers
   
   if t_h then
+    local t_h_rad = t_h * math.pi / 180.0
     end_centers = {
       {
         x = t_x - math.cos(t_h_rad) * turn_radius,
@@ -236,8 +236,8 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
   else
     end_centers = {
       {
-        x = t_x - math.cos(t_h_rad) * turn_radius,
-        z = t_z - math.sin(t_h_rad) * turn_radius,
+        x = t_x,
+        z = t_z,
         r = 0,
         dir = ""
       }
@@ -452,6 +452,8 @@ if #arg > 0 then
   if #cmd > 0 then
     if cmd[1] == "navigate" then
       navigate(cmd[2], cmd[3], cmd[4])
+    elseif cmd[1] == "stop" or cmd[1] == "abort" then
+      stop()
     end
   end
 else
