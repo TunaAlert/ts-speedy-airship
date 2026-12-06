@@ -106,7 +106,7 @@ local function find_tangent(c_x, c_y, r, dir, t_x, t_y)
   local d = math.sqrt(m*m - r*r)
 
   local w = 1
-  if dir == "left" then
+  if dir == "right" then
     w = -1
   end
 
