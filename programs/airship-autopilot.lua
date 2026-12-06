@@ -434,6 +434,10 @@ local function parse_command(message)
 end
 
 local function navigate(target_x, target_z, target_heading)
+  if not wired_modem.isOpen(id) then
+    wired_modem.open(id)
+  end
+  end
   local current_x, current_y, current_z, dev
   while current_x ~= current_x or current_x == nil do
     current_x, current_y, current_z, dev = pgps.locate(6, 0.1)
