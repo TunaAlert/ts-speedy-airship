@@ -1,4 +1,9 @@
 local gps = require("/programs/pgps")
+local json = require("/programs/api/json")
+
+local wired_modem = peripheral.wrap("front")
+local id = os.getComputerID()
+local interface_id = 0
 
 local function ctl_left(set)
   redstone.setOutput("left", set)
@@ -265,7 +270,7 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
             y = y_2
           }
         }
-        table.insert(1, p)
+        table.insert(path_candidates, p)
       end
     end
   end
@@ -322,6 +327,36 @@ local function find_shortest_distace(x, z, path)
   return shortest_dist, dir
 end
 
+local function parse_command(message)
+  if message == "abort" then
+    return "abort"
+  end
+
+  local args = {}
+  for str in string.gmatch(message, "([^\s])") do
+    table.insert(args, str)
+  end
+
+  if len(args) == 0 then
+    return nil
+  end
+
+  if args[1] == "navigate" then
+    if len(args) < 3 then
+      return nil
+    end
+    local x = tonumber(args[2])
+    local z = tonumber(args[3])
+    local h = nil
+    if len(args) >= 4 then
+      h = tonumber(args[4])
+    end
+    return "navigate", x, z, h
+  end
+
+  return nil
+end
+
 local function navigate(target_x, target_z, target_heading)
   local current_x, current_y, current_z, dev = gps.locate()
   local last_x = current_x
@@ -329,11 +364,24 @@ local function navigate(target_x, target_z, target_heading)
   ctl_forward(true)
   sleep(1)
   current_x, current_y, current_z, dev = gps.locate()
+  
   local arrived = false
+  local aborted = false
   local heading = compute_heading(current_x - last_x, current_z - last_z)
   local path = compute_path(current_x, current_z, heading, target_x, target_z, target_heading)
-  while not arrived do
-    sleep(0.05)
+  
+  while not arrived and not aborted do
+    os.startTimer(0.05)
+    local event, side, channel, replyChannel, message
+    repeat
+      event, side, channel, replyChannel, message = os.pullEvent()
+    until (event == "modem_message" and channel == id and side == "front") or (event == "timer")
+
+    if event == "modem_message" then
+      local cmd = parse_command(message)
+      aborted = cmd == "abort"
+    end
+
     current_x, current_y, current_z, dev = gps.locate()
     local delta_x = current_x - last_x
     local delta_z = current_z - last_z
@@ -355,8 +403,51 @@ local function navigate(target_x, target_z, target_heading)
     
     ctl_forward(delta_l > breaking_distance)
     arrived = speed < 0.1
+
+    local status = {
+      x = current_x,
+      y = current_y,
+      z = current_z,
+      speed = speed,
+      heading = heading,
+      path = path
+    }
+
+    local status_message = json.encode(status)
+
+    wired_modem.transmit(interface_id, id, status_message)
   end
   ctl_forward(false)
   ctl_left(false)
   ctl_right(false)
+end
+
+local function standby()
+  wired_modem.open(id)
+  while true do
+    local event, side, channel, replyChannel, message
+    repeat
+      event, side, channel, replyChannel, message = os.pullEvent("modem_message")
+    until channel == id and side == "front"
+
+    interface_id = reply_channel
+
+    cmd = {parse_command(message)}
+
+
+    if len(cmd) > 0 then
+      if cmd[1] == "navigate" then
+        navigate(cmd[2], cmd[3], cmd[4])
+      end
+    end
+  end
+end
+
+if len(arg) > 0 then
+  cmd = {parse_command(table.concat(arg, " "))}
+  if len(cmd) > 0 then
+    if cmd[1] == "navigate" then
+      navigate(cmd[2], cmd[3], cmd[4])
+    end
+  end
 end
