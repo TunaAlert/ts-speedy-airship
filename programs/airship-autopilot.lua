@@ -181,11 +181,12 @@ local function find_length(path)
   else
     arc_deg_1 = (path[1].to+360 - path[1].from) % 360
   end
-
-  if path[3].dir == "left" then
-    arc_deg_2 = (path[3].from+360 - path[3].to) % 360
-  else
-    arc_deg_2 = (path[3].to+360 - path[3].from) % 360
+  if path[3] then
+    if path[3].dir == "left" then
+      arc_deg_2 = (path[3].from+360 - path[3].to) % 360
+    else
+      arc_deg_2 = (path[3].to+360 - path[3].from) % 360
+    end
   end
 
   local d_x = path[2].x_2 - path[2].x_1
@@ -276,6 +277,9 @@ local function compute_path(x, z, h, t_x, t_z, t_h)
             z = z_2
           }
         }
+        if r_2 == 0 then
+          p[3] = nil
+        end
         table.insert(path_candidates, p)
       end
     end
