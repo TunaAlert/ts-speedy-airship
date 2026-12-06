@@ -409,6 +409,12 @@ local function navigate(target_x, target_z, target_heading)
     local delta_l = math.sqrt(delta_x * delta_x + delta_z * delta_z)
     local speed = delta_l * 20
 
+    if delta_l > 0 then
+      heading = compute_heading(delta_x, delta_z)
+    end
+    last_x = current_x
+    last_z = current_z
+
     local d_t_x = target_x - current_x
     local d_t_z = target_z - current_z
     local d_t = math.sqrt(d_t_x*d_t_x + d_t_z*d_t_z)
@@ -421,11 +427,6 @@ local function navigate(target_x, target_z, target_heading)
 
     ctl_left(dir == "left")
     ctl_right(dir == "right")
-    
-    if delta_l > 0 then
-      heading = compute_heading(delta_x, delta_z)
-    end
-    
     ctl_forward(d_t > breaking_distance)
     arrived = speed < 0.1
 
