@@ -102,7 +102,7 @@ local function find_tangent(c_x, c_y, r, dir, t_x, t_y)
     return nil
   end
 
-  local a = math.arcsin(r / m)
+  local a = math.asin(r / m)
   local d = math.sqrt(m*m - r*r)
 
   local w = 1
