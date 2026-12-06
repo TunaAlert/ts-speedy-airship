@@ -361,23 +361,23 @@ end
 
 local function distance_to_segment(x, z, segment)
   local o_x = segment.x_1
-  local o_y = segment.y_1
+  local o_z = segment.y_1
 
   local v_x = segment.x_2 - o_x
-  local v_y = segment.y_2 - o_y
-  local v2 = v_x*v_x + v_y*v_y
+  local v_z = segment.y_2 - o_z
+  local v2 = v_x*v_x + v_z*v_z
 
   local a_x = x - o_x
-  local a_y = y - o_y
+  local a_z = z - o_z
 
-  local t = (a_x*v_x + a_y*v_y) / v2
+  local t = (a_x*v_x + a_z*v_z) / v2
   t = math.max(math.min(t, 1), 0)
 
   local t_x = o_x + t * v_x
-  local t_y = o_y + t * v_y
+  local t_z = o_z + t * v_z
   local d_x = x - t_x
-  local d_y = y - t_y
-  return math.sqrt(d_x*d_x + d_y*d_y)
+  local d_z = z - t_z
+  return math.sqrt(d_x*d_x + d_z*d_z)
 end
 
 local function find_shortest_distace(x, z, path)
