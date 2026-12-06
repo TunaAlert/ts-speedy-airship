@@ -452,7 +452,7 @@ if #arg > 0 then
   if #cmd > 0 then
     if cmd[1] == "navigate" then
       navigate(cmd[2], cmd[3], cmd[4])
-    elseif cmd[1] == "stop" or cmd[1] == "abort" then
+    elseif cmd[1] == "abort" then
       stop()
     end
   end
