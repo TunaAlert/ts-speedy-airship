@@ -1,4 +1,4 @@
-local gps = require("/programs/pgps")
+local pgps = require("/programs/pgps")
 local json = require("/programs/api/json")
 
 local wired_modem = peripheral.wrap("front")
@@ -379,12 +379,12 @@ local function parse_command(message)
 end
 
 local function navigate(target_x, target_z, target_heading)
-  local current_x, current_y, current_z, dev = gps.locate(6)
+  local current_x, current_y, current_z, dev = pgps.locate(6)
   local last_x = current_x
   local last_z = current_z
   ctl_forward(true)
   sleep(3)
-  current_x, current_y, current_z, dev = gps.locate(6)
+  current_x, current_y, current_z, dev = pgps.locate(6)
   
   print(json.encode({x=current_x, z=current_z}))
 
@@ -405,7 +405,7 @@ local function navigate(target_x, target_z, target_heading)
       aborted = cmd == "abort"
     end
 
-    current_x, current_y, current_z, dev = gps.locate(6)
+    current_x, current_y, current_z, dev = pgps.locate(6)
     local delta_x = current_x - last_x
     local delta_z = current_z - last_z
     local delta_l = math.sqrt(delta_x * delta_x + delta_z * delta_z)
