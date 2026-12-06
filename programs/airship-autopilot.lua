@@ -1,15 +1,15 @@
 local gps = require("/programs/pgps")
 
 local function ctl_left(set)
-  
+  redstone.setOutput("left", set)
 end
 
 local function ctl_right(set)
-  
+  redstone.setOutput("right", set)
 end
 
 local function ctl_forward(set)
-  
+  redstone.setOutput("top", set)
 end
 
 local turn_radius = 250
