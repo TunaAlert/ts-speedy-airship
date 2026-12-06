@@ -495,9 +495,9 @@ local function navigate(target_x, target_z, target_heading)
 
     local dev, dir = find_shortest_distace(current_x, current_z, path)
     if dev > max_allowed_deviation then
+      print(("recalculating path (dev = %.2f)"):format(dev))
       path = compute_path(current_x, current_z, heading, target_x, target_z, target_heading)
       dev, dir = find_shortest_distace(current_x, current_z, path)
-      print(("recalculating path (dev = %.2f)"):format(dev))
     end
 
     ctl_left(dir == "left")
