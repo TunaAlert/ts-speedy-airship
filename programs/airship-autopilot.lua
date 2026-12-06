@@ -454,6 +454,7 @@ local function navigate(target_x, target_z, target_heading)
   local speed = 0
 
   while not arrived and not aborted do
+    sleep(0.2)
     local timer = os.startTimer(0.1)
     local event, side, channel, replyChannel, message
     repeat
@@ -461,7 +462,6 @@ local function navigate(target_x, target_z, target_heading)
     until (event == "modem_message" and channel == id and side == "front") or (event == "timer")
 
     os.cancelTimer(timer)
-    sleep(0.2)
 
     local this_time = os.epoch() / 72000
     local time_delta = this_time - last_time
@@ -478,6 +478,7 @@ local function navigate(target_x, target_z, target_heading)
       current_x = last_x + time_delta * speed * math.sin(a)
       current_z = last_z - time_delta * speed * math.cos(a)
     end
+
     local delta_x = current_x - last_x
     local delta_z = current_z - last_z
     delta_l = math.sqrt(delta_x * delta_x + delta_z * delta_z)
