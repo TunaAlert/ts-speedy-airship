@@ -348,11 +348,11 @@ local function distance_to_arc(x, z, arc)
       return math.abs(d - turn_radius)
     else
       d_x = x - (arc.x + turn_radius * math.cos(f * math.pi / 180.0))
-      d_z = z + (arc.z - turn_radius * math.sin(f * math.pi / 180.0))
+      d_z = z + (arc.z + turn_radius * math.sin(f * math.pi / 180.0))
       local d1 = math.sqrt(d_x*d_x + d_z*d_z)
 
       d_x = x - (arc.x + turn_radius * math.cos(t * math.pi / 180.0))
-      d_z = z + (arc.z - turn_radius * math.sin(t * math.pi / 180.0))
+      d_z = z + (arc.z + turn_radius * math.sin(t * math.pi / 180.0))
       local d2 = math.sqrt(d_x*d_x + d_z*d_z)
       return math.min(d1, d2)
     end
