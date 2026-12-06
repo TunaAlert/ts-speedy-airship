@@ -392,6 +392,8 @@ local function navigate(target_x, target_z, target_heading)
   last_x = current_x
   last_z = current_z
 
+  local last_time = os.epoch() / 72000
+
   while not arrived and not aborted do
     local timer = os.startTimer(0.05)
     local event, side, channel, replyChannel, message
@@ -400,18 +402,22 @@ local function navigate(target_x, target_z, target_heading)
     until (event == "modem_message" and channel == id and side == "front") or (event == "timer")
 
     os.cancelTimer(timer)
+    sleep(0.05)
+
+    local this_time = os.epoch() / 72000
+    local time_delta = this_time - last_time
+    last_time = this_time
 
     if event == "modem_message" then
       local cmd = parse_command(message)
       aborted = cmd == "abort"
-      sleep(0.05)
     end
 
     current_x, current_y, current_z, dev = pgps.locate(6)
     local delta_x = current_x - last_x
     local delta_z = current_z - last_z
     local delta_l = math.sqrt(delta_x * delta_x + delta_z * delta_z)
-    local speed = delta_l * 20
+    local speed = delta_l / time_delta
 
     if delta_l > 0 then
       heading = compute_heading(delta_x, delta_z)
