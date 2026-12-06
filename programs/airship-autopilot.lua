@@ -5,9 +5,9 @@ local wired_modem = peripheral.wrap("front")
 local id = os.getComputerID()
 local interface_id = 0
 
-local turn_radius = 250
-local breaking_distance = 50
-local max_allowed_deviation = 5
+local turn_radius = 230
+local breaking_distance = 66
+local max_allowed_deviation = 2
 
 local function ctl_left(set)
   redstone.setOutput("left", set)
