@@ -313,10 +313,11 @@ local function distance_to_arc(x, z, arc)
   local d_z = z - arc.z
   local d = math.sqrt(d_x*d_x + d_z*d_z)
 
-  local h = -math.acos(d_z) * 180.0 / math.pi
+  local h = 360 - math.acos(d_z) * 180.0 / math.pi
   if d_x < 0 then
-    h = h * -1
+    h = 360 - h
   end
+  h = (360 + h) % 360
 
   if arc.dir == "right" then
     h = (h + 90) % 360
@@ -437,7 +438,7 @@ local function navigate(target_x, target_z, target_heading)
   if not wired_modem.isOpen(id) then
     wired_modem.open(id)
   end
-  
+
   local current_x, current_y, current_z, dev
   while current_x ~= current_x or current_x == nil do
     current_x, current_y, current_z, dev = pgps.locate(6, 0.1)
@@ -504,13 +505,13 @@ local function navigate(target_x, target_z, target_heading)
       end
     end
 
-    last_time = this_time
 
     if delta_l > 0 then
       heading = compute_heading(delta_x, delta_z)
     end
     last_x = current_x
     last_z = current_z
+    last_time = this_time
 
     local d_t_x = target_x - current_x
     local d_t_z = target_z - current_z
