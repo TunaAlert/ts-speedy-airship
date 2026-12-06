@@ -502,7 +502,7 @@ local function navigate(target_x, target_z, target_heading)
     ctl_left(dir == "left")
     ctl_right(dir == "right")
     ctl_forward(d_t > breaking_distance)
-    print(d_t)
+    print(dev)
     arrived = speed < 0.1
 
     local status = {
