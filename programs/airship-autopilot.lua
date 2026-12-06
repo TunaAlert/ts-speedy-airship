@@ -325,10 +325,10 @@ local function find_shortest_distace(x, z, path)
   local v = math.sqrt(v_x*v_x + v_y*v_y)
 
   local p_x = x - path[2].x_1
-  local p_y = y - path[2].y_1
-  local p = math.sqrt(p_x*p_x + p_y*p_y)
+  local p_z = z - path[2].y_1
+  local p = math.sqrt(p_x*p_x + p_z*p_z)
 
-  local a = math.acos((v_x * p_x + v_y * p_y)/(v*p))
+  local a = math.acos((v_x * p_x + v_y * p_z)/(v*p))
   local t = p * math.sin(a)
 
   if t < shortest_dist then
