@@ -56,10 +56,10 @@ local function find_cross_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   local t = -r_1 / r_2
   
   return {
-    x_2 = m_x + d_x * t,
-    y_2 = m_y + d_y * t,
-    x_1 = m_x + d_x,
-    y_1 = m_y + d_y
+    x_1 = m_x + d_x * t,
+    y_1 = m_y + d_y * t,
+    x_2 = m_x + d_x,
+    y_2 = m_y + d_y
   }
 end
 
