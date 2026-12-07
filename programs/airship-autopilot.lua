@@ -77,11 +77,11 @@ local function find_side_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   end
   
   local a = w * math.asin(r_1 / m)
-  
+  local d = math.sqrt(m*m - r_1 * r_1) / r_1
+
   local f_x = d * c_x / c
   local f_y = d * c_y / c
 
-  local d = math.sqrt(m*m - r_0 * r_0) / r_0
   local d_x = f_x * math.cos(a) - f_y * math.sin(a)
   local d_y = f_x * math.sin(a) + f_y * math.cos(a)
 
@@ -118,7 +118,7 @@ local function find_tangent(c_x, c_y, r, dir, t_x, t_y)
 
   return {
     x_1 = t_x + d_x,
-    y_1 = t_x + d_y,
+    y_1 = t_y + d_y,
     x_2 = t_x,
     y_2 = t_y
   }
