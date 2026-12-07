@@ -355,7 +355,7 @@ local function distance_to_arc(x, z, arc)
   local d_z = z - arc.z
   local d = math.sqrt(d_x*d_x + d_z*d_z)
 
-  local h = math.acos(-d_z) * 180.0 / math.pi
+  local h = math.acos(-d_z/d) * 180.0 / math.pi
   if d_x < 0 then
     h = 360 - h
   end
