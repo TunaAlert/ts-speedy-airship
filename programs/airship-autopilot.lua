@@ -395,9 +395,11 @@ end
 local function find_shortest_distace(x, z, path)
   local shortest_dist = distance_to_arc(x, z, path[1])
   local dir = path[1].dir
+  print(("distance to arc 1: %.2f"):format(shortest_dist))
 
   if #path == 3 then
     local d = distance_to_arc(x, z, path[3])
+    print(("distance to arc 2: %.2f"):format(d))
 
     if d < shortest_dist then
       shortest_dist = d
@@ -406,6 +408,7 @@ local function find_shortest_distace(x, z, path)
   end
 
   local d = distance_to_segment(x, z, path[2])
+  print(("distance to straight: %.2f"):format(d))
 
   if d <= shortest_dist then
     shortest_dist = d
