@@ -35,6 +35,10 @@ local function find_cross_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   local c_y = y_2 - m_y
   local c = math.sqrt(c_x*c_x + c_y*c_y)
   
+  if c < r_2 then
+    return nil
+  end
+
   local a = math.asin(r_2/c)
   local d = math.sqrt(c*c - r_2*r_2)
 
@@ -70,6 +74,10 @@ local function find_side_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   local m_x = r_1 * s_x
   local m_y = r_1 * s_y
   local m = math.sqrt(m_x*m_x + m_y * m_y)
+
+  if m < r_1 then
+    return nil
+  end
 
   local w = 1
   if dir_1 == "left" then
