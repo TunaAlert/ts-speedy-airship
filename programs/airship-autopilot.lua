@@ -539,6 +539,17 @@ local function navigate(target_x, target_z, target_heading)
       path = compute_path(current_x, current_z, heading, target_x, target_z, target_heading)
       dev, dir = find_shortest_distace(current_x, current_z, path)
     end
+    if dir == "" then
+      local vx = path[2].x_2 - path[2].x_1
+      local vz = path[2].y_2 - path[2].y_1
+      local tangent_heading = compute_heading(vx, vz)
+      local dheading = (tangent_heading - heading + 540) % 360 - 180
+      if dheading < -1 then
+        dir = "left"
+      elseif dheading > 1 then
+        dir = "right"
+      end
+    end
 
     ctl_left(dir == "left")
     ctl_right(dir == "right")
