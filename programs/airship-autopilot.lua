@@ -40,7 +40,7 @@ local function find_cross_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   end
 
   local w = 1
-  if dir_1 == "left" then
+  if dir_1 == "right" then
     w = -1
   end
   
@@ -535,7 +535,7 @@ local function navigate(target_x, target_z, target_heading)
 
     current_x = nil
     while current_x ~= current_x or current_x == nil do
-      current_x, current_y, current_z, dev = pgps.locate(6, 0.2)
+      current_x, current_y, current_z, dev = pgps.locate(6, 0.05)
 
       this_time = os.epoch() / 72000
       time_delta = this_time - last_time
@@ -549,7 +549,6 @@ local function navigate(target_x, target_z, target_heading)
         current_x = nil
       end
     end
-
 
     if delta_l > 0 then
       heading = compute_heading(delta_x, delta_z)
