@@ -39,16 +39,16 @@ local function find_cross_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
     return nil
   end
 
-  local a = math.asin(r_2/c)
-  local d = math.sqrt(c*c - r_2*r_2)
-
   local w = 1
   if dir_1 == "right" then
     w = -1
   end
   
-  local f_x = d * w * c_x / c
-  local f_y = d * w * c_y / c
+  local a = w * math.asin(r_2/c)
+  local d = math.sqrt(c*c - r_2*r_2)
+
+  local f_x = d * c_x / c
+  local f_y = d * c_y / c
 
   local d_x = f_x * math.cos(a) - f_y * math.sin(a)
   local d_y = f_x * math.sin(a) + f_y * math.cos(a)
@@ -98,6 +98,27 @@ local function find_side_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
     y_1 = y_1 - m_y + d_y * r_1,
     x_2 = x_1 - m_x + d_x * r_2,
     y_2 = y_1 - m_y + d_y * r_2
+  }
+end
+
+local function find_side_tangent_equal_radius(x_1, y_1, r, dir, x_2, y_2)
+  local c_x = x_2 - x_1
+  local c_y = y_2 - y_1
+  local c = math.sqrt(c_x*c_x + c_y*c_y)
+
+  local n_x = c_y/c
+  local n_y = -c_x/c
+
+  local w = 1
+  if dir == "left" then
+    w = -1
+  end
+  
+  return {
+    x_1 = x_1 + w * n_x * r,
+    y_1 = y_1 + w * n_y * r,
+    x_2 = x_2 + w * n_x * r,
+    y_2 = y_2 + w * n_y * r
   }
 end
 
@@ -161,6 +182,8 @@ local function find_circles_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2, dir_2)
     if r_smaller == 0 then
       tangent = find_tangent(x_larger, y_larger, r_larger, dir, x_smaller, y_smaller)
       inv = not inv
+    elseif r_larger == r_smaller then
+      tangent = find_side_tangent_equal_radius(x_smaller, y_smaller, r_smaller, dir_1, x_larger, y_larger)
     else
       tangent = find_side_tangent(x_smaller, y_smaller, r_smaller, dir_1, x_larger, y_larger, r_larger)
     end
