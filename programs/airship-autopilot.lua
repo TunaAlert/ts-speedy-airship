@@ -40,7 +40,7 @@ local function find_cross_tangent(x_1, y_1, r_1, dir_1, x_2, y_2, r_2)
   end
 
   local w = 1
-  if dir_1 == "right" then
+  if dir_1 == "left" then
     w = -1
   end
   
