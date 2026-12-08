@@ -65,6 +65,7 @@ local function raster_to_nft(raster, c0, c1)
         fg = c0
         bg = c1
       end
+      print(("%4x"):format(char))
       row.foreground = row.foreground .. fg
       row.background = row.background .. bg
       row.text = row.text .. characters[char]
@@ -151,8 +152,6 @@ local function create_raster(w, h)
 end
 
 local raster = create_raster(30, 30)
-
-print(#raster)
 
 draw_arc(raster, 15, 15, math.pi/2, math.pi*4/3, 10, 1)
 
