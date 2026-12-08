@@ -60,12 +60,11 @@ local function raster_to_nft(raster, c0, c1)
           end
         end
       end
-      if bit.band(char, 0x10) ~= 0 then
+      if bit.band(char, 0x20) ~= 0 then
         char = bit.band(bit.bnot(char), 0x1f)
         fg = c0
         bg = c1
       end
-      print(char)
       row.foreground = row.foreground .. fg
       row.background = row.background .. bg
       row.text = row.text .. characters[char+1]
