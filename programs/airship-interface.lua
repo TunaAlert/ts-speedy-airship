@@ -1,38 +1,38 @@
 local cc_nft = require("cc.image.nft")
 
 local characters = {
-  "\u{80}",
-  "\u{81}",
-  "\u{82}",
-  "\u{83}",
-  "\u{84}",
-  "\u{85}",
-  "\u{86}",
-  "\u{87}",
-  "\u{88}",
-  "\u{89}",
-  "\u{8a}",
-  "\u{8b}",
-  "\u{8c}",
-  "\u{8d}",
-  "\u{8e}",
-  "\u{8f}",
-  "\u{90}",
-  "\u{91}",
-  "\u{92}",
-  "\u{93}",
-  "\u{94}",
-  "\u{95}",
-  "\u{96}",
-  "\u{97}",
-  "\u{98}",
-  "\u{99}",
-  "\u{9a}",
-  "\u{9b}",
-  "\u{9c}",
-  "\u{9d}",
-  "\u{9e}",
-  "\u{9f}"
+  "\x80",
+  "\x81",
+  "\x82",
+  "\x83",
+  "\x84",
+  "\x85",
+  "\x86",
+  "\x87",
+  "\x88",
+  "\x89",
+  "\x8a",
+  "\x8b",
+  "\x8c",
+  "\x8d",
+  "\x8e",
+  "\x8f",
+  "\x90",
+  "\x91",
+  "\x92",
+  "\x93",
+  "\x94",
+  "\x95",
+  "\x96",
+  "\x97",
+  "\x98",
+  "\x99",
+  "\x9a",
+  "\x9b",
+  "\x9c",
+  "\x9d",
+  "\x9e",
+  "\x9f"
 }
 
 local function raster_to_nft(raster, c0, c1)
@@ -55,13 +55,13 @@ local function raster_to_nft(raster, c0, c1)
           local y = nft_y * 3 + dy - 3
           if x <= raster_w and y <= raster_h then
             if raster[y][x] then
-              char = char | (1 << (dx + 2*dy - 3))
+              char = bit.bor(char, bit.blshift(1, dx + 2*dy - 3))
             end
           end
         end
       end
       if char & 0x10 then
-        char = (~char) & 0x1f
+        char = bit.band(bit.bnot(char), 0x1f)
         fg = c0
         bg = c1
       end
