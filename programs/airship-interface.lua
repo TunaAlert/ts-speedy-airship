@@ -65,10 +65,9 @@ local function raster_to_nft(raster, c0, c1)
         fg = c0
         bg = c1
       end
-      print(("%4x"):format(char))
       row.foreground = row.foreground .. fg
       row.background = row.background .. bg
-      row.text = row.text .. characters[char]
+      row.text = row.text .. characters[char+1]
     end
     table.insert(nft, row)
   end
