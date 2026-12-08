@@ -60,7 +60,7 @@ local function raster_to_nft(raster, c0, c1)
           end
         end
       end
-      if char & 0x10 then
+      if bit.band(char, 0x10) then
         char = bit.band(bit.bnot(char), 0x1f)
         fg = c0
         bg = c1
