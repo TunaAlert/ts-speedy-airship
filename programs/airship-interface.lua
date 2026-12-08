@@ -94,7 +94,7 @@ local function draw_line(raster, x1, y1, x2, y2, bit)
     local b = ys - xs * m
     for x = math.max(xs, 1), math.min(xe, #(raster[1])), 1 do
       local y = math.floor(m * x + b + 0.5)
-      if y >= 1 and y < #raster then
+      if y >= 1 and y <= #raster then
         raster[y][x] = bit
       end
     end
@@ -115,6 +115,7 @@ local function draw_line(raster, x1, y1, x2, y2, bit)
     local b = xs - ys * m
     for y = math.max(ys, 1), math.min(ye, #raster), 1 do
       local x = math.floor(m * y + b + 0.5)
+      print("y = ", y)
       if x >= 1 and x <= #(raster[y]) then
         raster[y][x] = bit
       end
@@ -151,6 +152,8 @@ local function create_raster(w, h)
 end
 
 local raster = create_raster(30, 30)
+
+print(#raster)
 
 draw_arc(raster, 15, 15, math.pi/2, math.pi*4/3, 10, 1)
 
