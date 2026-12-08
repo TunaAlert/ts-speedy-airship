@@ -54,13 +54,13 @@ local function raster_to_nft(raster, c0, c1)
           local x = nft_x * 2 + dx - 2
           local y = nft_y * 3 + dy - 3
           if x <= raster_w and y <= raster_h then
-            if raster[y][x] then
+            if raster[y][x] == 1 then
               char = bit.bor(char, bit.blshift(1, dx + 2*dy - 3))
             end
           end
         end
       end
-      if bit.band(char, 0x10) then
+      if bit.band(char, 0x10) ~= 0 then
         char = bit.band(bit.bnot(char), 0x1f)
         fg = c0
         bg = c1
