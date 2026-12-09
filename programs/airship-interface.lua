@@ -76,8 +76,8 @@ end
 
 local function draw_line(raster, x1, y1, x2, y2, bit)
   if math.floor(x1) == math.floor(x2) and math.floor(y1) == math.floor(y2) then
-    local x = math.floor(x1)
-    local y = math.floor(y1)
+    local x = math.floor(x1 + 0.5)
+    local y = math.floor(y1 + 0.5)
     if x >= 1 and x <= #(raster[1]) and y >= 1 and y <= #raster then
       raster[y][x] = bit
     end
