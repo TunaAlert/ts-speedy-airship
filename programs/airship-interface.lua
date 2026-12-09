@@ -161,6 +161,8 @@ end
 local raster = create_raster(30, 30)
 
 draw_arc(raster, 15, 15, math.pi/2, math.pi*4/3, 10, 1)
+draw_line(raster, 5, 2, 9, 6, 1)
+draw_line(raster, 2, 5, 6, 9, 1)
 
 local image = raster_to_nft(raster, "7", "3")
 
