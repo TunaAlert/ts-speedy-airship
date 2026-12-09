@@ -133,7 +133,7 @@ end
 local function draw_arc(raster, cx, cy, angle1, angle2, radius, bit)
   local lx, ly, tx, ty
   local radians = (angle2 - angle1 + math.pi*2) % (math.pi*2)
-  local steps = math.ceil(radians / 0.05)
+  local steps = math.ceil(radians / (radius / math.pi))
   local step_size = radians / steps
   lx = cx + math.sin(angle1) * radius
   ly = cy - math.cos(angle1) * radius
