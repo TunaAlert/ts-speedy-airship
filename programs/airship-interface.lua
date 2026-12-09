@@ -223,6 +223,16 @@ local function update_status(status)
   draw_line(raster, (status.path[2].x_1 - xmin) * scale + ox, (status.path[2].y_1 - zmin) * scale + oy, (status.path[2].x_2 - xmin) * scale + ox, (status.path[2].y_2 - zmin) * scale + oy, 1)
 
   local image = raster_to_nft(raster, "f", "3")
+
+  local im_x = math.floor(((status.x - xmin) * scale + ox) / 2)
+  local im_y = math.floor(((status.z - zmin) * scale + oy) / 3)
+
+  local row = image[im_y]
+  if row ~= nil then
+    row.background = string.sub(row.background, 1, im_x-1) .. "e" .. string.sub(row.background, im_x+1, #row.background)
+    row.text = string.sub(row.text, 1, im_x-1) .. " " .. string.sub(row.text, im_x+1, #row.text)
+  end
+
   cc_nft.draw(image, 2, 2)
 end
 
