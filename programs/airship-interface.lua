@@ -161,6 +161,8 @@ local img_h = term_h - 2
 local w = 2*img_w
 local h = 3*img_h
 
+modem.open(os.getComputerID())
+
 while true do
   local event, side, channel, replyChannel, message, distance
   repeat
