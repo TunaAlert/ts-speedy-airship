@@ -8,6 +8,7 @@ local interface_id = 27
 local turn_radius = 230
 local breaking_distance = 66
 local max_allowed_deviation = 5
+local block_rerout_distance = 200
 
 local function ctl_left(set)
   redstone.setOutput("left", set)
@@ -565,7 +566,7 @@ local function navigate(target_x, target_z, target_heading)
 
     print(("%d: pos=(%.1f %.1f) dev=%.1f spd=%.1f hd=%d"):format(this_time-trip_start, current_x, current_z, dev, speed, heading))
 
-    if dev > max_allowed_deviation then
+    if dev > max_allowed_deviation and d_t > block_rerout_distance then
       path = compute_path(current_x, current_z, heading, target_x, target_z, target_heading)
       dev, dir = find_shortest_distace(current_x, current_z, path)
     end
