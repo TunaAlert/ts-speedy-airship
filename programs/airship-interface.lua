@@ -229,8 +229,17 @@ local function update_status(status)
 
   local row = image[im_y]
   if row ~= nil then
-    row.background = string.sub(row.background, 1, im_x-1) .. "e" .. string.sub(row.background, im_x+1, #row.background)
-    row.text = string.sub(row.text, 1, im_x-1) .. " " .. string.sub(row.text, im_x+1, #row.text)
+    if im_x == 1 then
+      row.background = "e" .. string.sub(row.background, 2, #row.background)
+      row.text = " " .. string.sub(row.text, 2, #row.text)
+    elseif im_x > 1 and im_x < #row.text then
+      row.background = string.sub(row.background, 1, im_x-1) .. "e" .. string.sub(row.background, im_x+1, #row.background)
+      row.text = string.sub(row.text, 1, im_x-1) .. " " .. string.sub(row.text, im_x+1, #row.text)
+    elseif im_x == #row.text then
+      row.background = string.sub(row.background, 1, im_x-1) .. "e"
+      row.text = string.sub(row.text, 1, im_x-1) .. " "
+    end
+    
   end
 
   cc_nft.draw(image, 2, 2)
