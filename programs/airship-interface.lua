@@ -257,8 +257,11 @@ while true do
     elseif evt[2] == keys.enter then
       run_command(command)
       command = ""
-    else
-      command = command .. keys.getName(evt[2])
+    end
+    update_command()
+  elseif evt[1] == "char" then
+    if evt[2] ~= "\n" then
+      command = command .. evt[2]
     end
     update_command()
   end
