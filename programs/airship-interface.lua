@@ -3,6 +3,14 @@ local cc_nft = require("cc.image.nft")
 local modem = peripheral.wrap("top")
 local turn_radius = 230
 
+local term_w, term_h = term.getSize()
+local img_w = term_h - 2
+local img_h = term_h - 2
+local w = 2*img_w
+local h = 3*img_h
+
+local command = ""
+
 local characters = {
   "\x80", "\x81", "\x82", "\x83", "\x84", "\x85", "\x86", "\x87",
   "\x88", "\x89", "\x8a", "\x8b", "\x8c", "\x8d", "\x8e", "\x8f",
@@ -155,28 +163,26 @@ local function draw_arc(raster, cx, cy, angle1, angle2, radius, bit)
   end
 end
 
-local term_w, term_h = term.getSize()
-local img_w = term_w - 2
-local img_h = term_h - 2
-local w = 2*img_w
-local h = 3*img_h
+local function update_status(status)
+  term.setTextColor(colors.white)
+  term.setBackgroundColor(colors.black)
 
-modem.open(os.getComputerID())
+  term.setCursorPos(1, 1)
+  for i = 1, term_w do
+    term.write(" ")
+  end
 
-while true do
-  local event, side, channel, replyChannel, message, distance
-  repeat
-    event, side, channel, replyChannel, message, distance = os.pullEvent("modem_message")
-  until channel == os.getComputerID()
+  term.setCursorPos(2, 1)
+  term.write(("pos %d %d speed %.1f"):format(math.floor(status.x), math.floor(status.z), status.speed))
 
   local xmin, zmin, xmax, zmax
-  local x = {message.x, message.path[1].x - turn_radius, message.path[1].x + turn_radius, message.path[2].x_1, message.path[2].x_2}
-  local z = {message.z, message.path[1].z - turn_radius, message.path[1].z + turn_radius, message.path[2].y_1, message.path[2].y_2}
-  if #message.path == 3 then
-    table.insert(x, message.path[3].x - turn_radius)
-    table.insert(x, message.path[3].x + turn_radius)
-    table.insert(z, message.path[3].z - turn_radius)
-    table.insert(z, message.path[3].z + turn_radius)
+  local x = {status.x, status.path[1].x - turn_radius, status.path[1].x + turn_radius, status.path[2].x_1, status.path[2].x_2}
+  local z = {status.z, status.path[1].z - turn_radius, status.path[1].z + turn_radius, status.path[2].y_1, status.path[2].y_2}
+  if #status.path == 3 then
+    table.insert(x, status.path[3].x - turn_radius)
+    table.insert(x, status.path[3].x + turn_radius)
+    table.insert(z, status.path[3].z - turn_radius)
+    table.insert(z, status.path[3].z + turn_radius)
   end
 
   xmin = math.min(table.unpack(x))
@@ -194,28 +200,66 @@ while true do
 
   local f, t
 
-  if message.path[1].dir == "right" then
-    f = 270 + message.path[1].from
-    t = 270 + message.path[1].to
+  if status.path[1].dir == "right" then
+    f = 270 + status.path[1].from
+    t = 270 + status.path[1].to
   else
-    f = 90 + message.path[1].to
-    t = 90 + message.path[1].from
+    f = 90 + status.path[1].to
+    t = 90 + status.path[1].from
   end
-  draw_arc(raster, (message.path[1].x - xmin)*scale + ox, (message.path[1].z - zmin)*scale + oy, f*math.pi/180, t*math.pi/180, turn_radius*scale, 1)
+  draw_arc(raster, (status.path[1].x - xmin)*scale + ox, (status.path[1].z - zmin)*scale + oy, f*math.pi/180, t*math.pi/180, turn_radius*scale, 1)
 
-  if #(message.path) == 3 then
-    if message.path[3].dir == "right" then
-      f = 270 + message.path[3].from
-      t = 270 + message.path[3].to
+  if #(status.path) == 3 then
+    if status.path[3].dir == "right" then
+      f = 270 + status.path[3].from
+      t = 270 + status.path[3].to
     else
-      f = 90 + message.path[3].to
-      t = 90 + message.path[3].from
+      f = 90 + status.path[3].to
+      t = 90 + status.path[3].from
     end
-    draw_arc(raster, (message.path[3].x - xmin)*scale + ox, (message.path[3].z - zmin)*scale + oy, f*math.pi/180, t*math.pi/180, turn_radius*scale, 1)
+    draw_arc(raster, (status.path[3].x - xmin)*scale + ox, (status.path[3].z - zmin)*scale + oy, f*math.pi/180, t*math.pi/180, turn_radius*scale, 1)
   end
 
-  draw_line(raster, (message.path[2].x_1 - xmin) * scale + ox, (message.path[2].y_1 - zmin) * scale + oy, (message.path[2].x_2 - xmin) * scale + ox, (message.path[2].y_2 - zmin) * scale + oy, 1)
+  draw_line(raster, (status.path[2].x_1 - xmin) * scale + ox, (status.path[2].y_1 - zmin) * scale + oy, (status.path[2].x_2 - xmin) * scale + ox, (status.path[2].y_2 - zmin) * scale + oy, 1)
 
   local image = raster_to_nft(raster, "f", "3")
   cc_nft.draw(image, 2, 2)
+end
+
+local function update_command()
+  term.setTextColor(colors.white)
+  term.setBackgroundColor(colors.black)
+
+  term.setCursorPos(1, term_h)
+  for i = 1, term_w do
+    term.write(" ")
+  end
+  term.setCursorPos(3, term_h)
+
+  term.write(command)
+end
+
+local function run_command(cmd)
+  modem.transmit(29, os.getComputerID(), cmd)
+end
+
+modem.open(os.getComputerID())
+term.clear()
+
+while true do
+  local evt = {os.pullEvent({"modem_message", "key"})}
+  
+  if evt[1] == "modem_message" then
+    update_status(evt[5])
+  elseif evt[1] == "key" then
+    if evt[2] == keys.backspace then
+      command = string.sub(command, 1, #command - 1)
+    elseif evt[2] == keys.enter then
+      run_command(command)
+      command = ""
+    else
+      command = command .. keys.getName(evt[2])
+    end
+    update_command()
+  end
 end

@@ -4,6 +4,8 @@
         "peripheral",
         "sleep",
         "bit",
-        "term"
+        "term",
+        "colors",
+        "keys"
     ]
 }
