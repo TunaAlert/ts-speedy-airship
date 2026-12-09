@@ -518,7 +518,7 @@ local function navigate(target_x, target_z, target_heading)
   last_z = current_z
 
   while not arrived and not aborted do
-    sleep(0.2)
+    sleep(0.8)
     local timer = os.startTimer(0.1)
     local event, side, channel, replyChannel, message
     repeat
