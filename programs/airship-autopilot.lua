@@ -7,7 +7,7 @@ local interface_id = 27
 
 local turn_radius = 230
 local breaking_distance = 66
-local max_allowed_deviation = 2
+local max_allowed_deviation = 5
 
 local function ctl_left(set)
   redstone.setOutput("left", set)
@@ -485,7 +485,7 @@ local function navigate(target_x, target_z, target_heading)
   end
 
   local current_x, current_y, current_z, dev
-  while current_x ~= current_x or current_x == nil do
+  while current_x ~= current_x or current_x == nil or dev > 0.1 do
     current_x, current_y, current_z, dev = pgps.locate(6, 0.1)
   end
   local last_x = current_x
@@ -497,7 +497,7 @@ local function navigate(target_x, target_z, target_heading)
   ctl_forward(true)
   sleep(3)
   current_x = nil
-  while current_x ~= current_x or current_x == nil do
+  while current_x ~= current_x or current_x == nil or dev > 0.1 do
     current_x, current_y, current_z, dev = pgps.locate(6, 0.1)
   end
 
