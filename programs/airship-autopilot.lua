@@ -8,7 +8,7 @@ local interface_id = 27
 local turn_radius = 230
 local breaking_distance = 66
 local max_allowed_deviation = 5
-local block_rerout_distance = 200
+local block_rerout_distance = 300
 
 local function ctl_left(set)
   redstone.setOutput("left", set)
