@@ -154,7 +154,7 @@ local function draw_arc(raster, cx, cy, angle1, angle2, radius, bit)
       if ang < angle1 then
         ang = ang + math.pi * 2
       end
-      if mask[y+1][x+1] == 1 and ang >= angle1 and ang <= angle2 then
+      if mask[y+1][x+1] == 1 and (ang >= angle1 and ang <= angle2 or ang + 2*math.pi >= angle1 and ang + 2*math.pi <= angle2) then
         if mask[y+1][x] == 0 or mask[y+1][x+2] == 0 or mask[y][x+1] == 0 or mask[y+2][x+1] == 0 then
           raster[y][x] = bit
         end
