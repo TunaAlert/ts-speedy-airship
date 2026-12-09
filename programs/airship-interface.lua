@@ -192,26 +192,24 @@ while true do
 
   local raster = create_raster(w, h)
 
-  local f = message.path[1].from
-  local t = message.path[1].to
+  local f, t
+
   if message.path[1].dir == "right" then
-    f = 270 + f
-    t = 270 + t
+    f = 270 + message.path[1].from
+    t = 270 + message.path[1].to
   else
-    f = 90 + f
-    t = 90 + t
+    f = 90 + message.path[1].to
+    t = 90 + message.path[1].from
   end
   draw_arc(raster, (message.path[1].x - xmin)*scale + ox, (message.path[1].z - zmin)*scale + oy, f*math.pi/180, t*math.pi/180, turn_radius*scale, 1)
 
   if #(message.path) == 3 then
-    f = message.path[3].from
-    t = message.path[3].to
     if message.path[3].dir == "right" then
-      f = 270 + f
-      t = 270 + t
+      f = 270 + message.path[3].from
+      t = 270 + message.path[3].to
     else
-      f = 90 + f
-      t = 90 + t
+      f = 90 + message.path[3].to
+      t = 90 + message.path[3].from
     end
     draw_arc(raster, (message.path[3].x - xmin)*scale + ox, (message.path[3].z - zmin)*scale + oy, f*math.pi/180, t*math.pi/180, turn_radius*scale, 1)
   end
