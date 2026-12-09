@@ -1,38 +1,13 @@
 local cc_nft = require("cc.image.nft")
 
+local modem = peripheral.wrap("top")
+local turn_radius = 230
+
 local characters = {
-  "\x80",
-  "\x81",
-  "\x82",
-  "\x83",
-  "\x84",
-  "\x85",
-  "\x86",
-  "\x87",
-  "\x88",
-  "\x89",
-  "\x8a",
-  "\x8b",
-  "\x8c",
-  "\x8d",
-  "\x8e",
-  "\x8f",
-  "\x90",
-  "\x91",
-  "\x92",
-  "\x93",
-  "\x94",
-  "\x95",
-  "\x96",
-  "\x97",
-  "\x98",
-  "\x99",
-  "\x9a",
-  "\x9b",
-  "\x9c",
-  "\x9d",
-  "\x9e",
-  "\x9f"
+  "\x80", "\x81", "\x82", "\x83", "\x84", "\x85", "\x86", "\x87",
+  "\x88", "\x89", "\x8a", "\x8b", "\x8c", "\x8d", "\x8e", "\x8f",
+  "\x90", "\x91", "\x92", "\x93", "\x94", "\x95", "\x96", "\x97",
+  "\x98", "\x99", "\x9a", "\x9b", "\x9c", "\x9d", "\x9e", "\x9f"
 }
 
 local function raster_to_nft(raster, c0, c1)
@@ -180,12 +155,67 @@ local function draw_arc(raster, cx, cy, angle1, angle2, radius, bit)
   end
 end
 
-local raster = create_raster(30, 30)
+local term_w, term_h = term.getSize()
+local img_w = term_w - 2
+local img_h = term_h - 2
+local w = 2*img_w
+local h = 3*img_h
 
-draw_arc(raster, 15, 15, math.pi/2, math.pi*4/3, 10, 1)
-draw_line(raster, 5, 2, 9, 6, 1)
-draw_line(raster, 2, 5, 6, 9, 1)
+while true do
+  local event, side, channel, replyChannel, message, distance
+  repeat
+    event, side, channel, replyChannel, message, distance = os.pullEvent("modem_message")
+  until channel == os.getComputerID()
 
-local image = raster_to_nft(raster, "7", "3")
+  local xmin, zmin, xmax, zmax
+  local x = {message.x, message.path[1].x - turn_radius, message.path[1].x + turn_radius, message.path[2].x_1, message.path[2].x_2}
+  local z = {message.z, message.path[1].z - turn_radius, message.path[1].z + turn_radius, message.path[2].y_1, message.path[2].y_2}
+  if #message.path == 3 then
+    table.insert(x, message.path[3].x - turn_radius)
+    table.insert(x, message.path[3].x + turn_radius)
+    table.insert(z, message.path[3].z - turn_radius)
+    table.insert(z, message.path[3].z + turn_radius)
+  end
 
-cc_nft.draw(image, 1, 1)
+  xmin = math.min(table.unpack(x))
+  zmin = math.min(table.unpack(z))
+  xmax = math.max(table.unpack(x))
+  zmax = math.max(table.unpack(z))
+  
+  local dx = xmax - xmin
+  local dz = zmax - zmin
+  local scale = math.min(w/dx, h/dz)
+  local ox = math.floor((w-dx*scale)/2)
+  local oy = math.floor((h-dz*scale)/2)
+
+  local raster = create_raster(w, h)
+
+  local f = message.path[1].from
+  local t = message.path[1].to
+  if message.path[1].dir == "right" then
+    f = 270 + f
+    t = 270 + t
+  else
+    f = 90 + f
+    t = 90 + t
+  end
+  draw_arc(raster, (message.path[1].x - xmin)*scale + ox, (message.path[1].z - zmin)*scale + oy, f*math.pi/180, t*math.pi/180, turn_radius*scale, 1)
+
+  if #(message.path) == 3 then
+    f = message.path[3].from
+    t = message.path[3].to
+    if message.path[3].dir == "right" then
+      f = 270 + f
+      t = 270 + t
+    else
+      f = 90 + f
+      t = 90 + t
+    end
+    draw_arc(raster, (message.path[3].x - xmin)*scale + ox, (message.path[3].z - zmin)*scale + oy, f*math.pi/180, t*math.pi/180, turn_radius*scale, 1)
+  end
+
+  draw_line(raster, (message.path[2].x_1 - xmin) * scale + ox, (message.path[2].y_1 - zmin) * scale + oy, (message.path[2].x_2 - xmin) * scale + ox, (message.path[2].y_2 - zmin) * scale + oy, 1)
+
+  local image = raster_to_nft(raster, "f", "3")
+  cc_nft.draw(image, 2, 2)
+end

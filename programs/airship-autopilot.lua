@@ -596,12 +596,12 @@ local function navigate(target_x, target_z, target_heading)
       path = path
     }
 
-    local status_message = json.encode(status)
+    local status_string = json.encode(status)
     local handle = io.open("/debug_status.json", "w")
-    handle:write(status_message)
+    handle:write(status_string)
     handle:close()
 
-    wired_modem.transmit(interface_id, id, status_message)
+    wired_modem.transmit(interface_id, id, status)
   end
   stop()
 end
@@ -617,7 +617,6 @@ local function standby()
     interface_id = reply_channel
 
     local cmd = {parse_command(message)}
-
 
     if #cmd > 0 then
       if cmd[1] == "navigate" then

@@ -3,6 +3,7 @@
         "redstone",
         "peripheral",
         "sleep",
-        "bit"
+        "bit",
+        "term"
     ]
 }
