@@ -147,14 +147,14 @@ local function draw_arc(raster, cx, cy, angle1, angle2, radius, bit)
       local dx = x - cx
       local dy = y - cy
       local d = math.sqrt(dx*dx + dy*dy)
-      local ang = math.acos(-dy/d)
+      local ang = (math.pi*2 + math.acos(-dy/d)) % (math.pi*2)
       if dx < 0 then
         ang = math.pi*2 - ang
       end
       if ang < angle1 then
         ang = ang + math.pi * 2
       end
-      if mask[y+1][x+1] == 1 and ang >= angle1 and ang <= angle2 then
+      if mask[y+1][x+1] == 1 and ang <= angle2 then
         if mask[y+1][x] == 0 or mask[y+1][x+2] == 0 or mask[y][x+1] == 0 or mask[y+2][x+1] == 0 then
           raster[y][x] = bit
         end
