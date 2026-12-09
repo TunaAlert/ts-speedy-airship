@@ -74,6 +74,18 @@ local function raster_to_nft(raster, c0, c1)
   return nft
 end
 
+local function create_raster(w, h)
+  local raster = {}
+  for y = 1, h do
+    local row = {}
+    for x = 1, w do
+      table.insert(row, 0)
+    end
+    table.insert(raster, row)
+  end
+  return raster
+end
+
 local function draw_line(raster, x1, y1, x2, y2, bit)
   if math.floor(x1) == math.floor(x2) and math.floor(y1) == math.floor(y2) then
     local x = math.floor(x1)
@@ -131,31 +143,40 @@ local function draw_line(raster, x1, y1, x2, y2, bit)
 end
 
 local function draw_arc(raster, cx, cy, angle1, angle2, radius, bit)
-  local lx, ly, tx, ty
-  local radians = (angle2 - angle1 + math.pi*2) % (math.pi*2)
-  local steps = math.ceil(radians / (math.pi / radius))
-  local step_size = radians / steps
-  lx = cx + 0.5 + math.sin(angle1) * radius
-  ly = cy + 0.5 - math.cos(angle1) * radius
-  for i = 2, steps do
-    tx = cx + 0.5 + math.sin(angle1 + step_size * i) * radius
-    ty = cy + 0.5 - math.cos(angle1 + step_size * i) * radius
-    draw_line(raster, lx, ly, tx, ty, bit)
-    lx = tx
-    ly = ty
+  if angle2 < angle1 then
+    angle2 = angle2 + math.pi*2
   end
-end
-
-local function create_raster(w, h)
-  local raster = {}
-  for y = 1, h do
-    local row = {}
-    for x = 1, w do
-      table.insert(row, 0)
+  local w = #(raster[1])
+  local h = #raster
+  local mask = create_raster(w+2, h+2)
+  for y = 1, h+2 do
+    for x = 1, w+2 do
+      local dx = x - cx - 1
+      local dy = y - cy - 1
+      if dx * dx + dy * dy <= radius * radius then
+        mask[y][x] = 1
+      end
     end
-    table.insert(raster, row)
   end
-  return raster
+  for y = 1, h do
+    for x = 1, w do
+      local dx = x - cx
+      local dy = y - cy
+      local d = math.sqrt(dx*dx + dy*dy)
+      local ang = math.acos(-dy/d)
+      if dx < 0 then
+        ang = math.pi*2 - ang
+      end
+      if ang < angle1 then
+        ang = ang + math.pi * 2
+      end
+      if mask[y+1][x+1] == 1 and ang >= angle1 and ang <= angle2 then
+        if mask[y+1][x] == 0 or mask[y+1][x+2] == 0 or mask[y][x+1] == 0 or mask[y+2][x+1] == 0 then
+          raster[y][x] = bit
+        end
+      end
+    end
+  end
 end
 
 local raster = create_raster(30, 30)
