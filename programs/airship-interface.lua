@@ -247,7 +247,7 @@ modem.open(os.getComputerID())
 term.clear()
 
 while true do
-  local evt = {os.pullEvent({"modem_message", "key"})}
+  local evt = {os.pullEvent()}
   
   if evt[1] == "modem_message" then
     update_status(evt[5])
