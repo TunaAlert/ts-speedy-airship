@@ -132,7 +132,7 @@ local function draw_arc(raster, cx, cy, angle1, angle2, radius, bit)
   if angle2 < angle1 then
     angle2 = angle2 + math.pi*2
   end
-  
+
   radius = radius + 0.5
   local w = #(raster[1])
   local h = #raster
@@ -151,7 +151,7 @@ local function draw_arc(raster, cx, cy, angle1, angle2, radius, bit)
       local dx = x - cx
       local dy = y - cy
       local d = math.sqrt(dx*dx + dy*dy)
-      local ang = (math.pi*2 + math.acos(-dy/d)) % (math.pi*2)
+      local ang = math.acos(-dy/d)
       if dx < 0 then
         ang = math.pi*2 - ang
       end
