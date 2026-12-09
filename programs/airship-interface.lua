@@ -4,7 +4,7 @@ local modem = peripheral.wrap("top")
 local turn_radius = 230
 
 local term_w, term_h = term.getSize()
-local img_w = math.floor(term_h * 3 / 2) - 2
+local img_w = term_w - 14
 local img_h = term_h - 2
 local w = 2*img_w
 local h = 3*img_h
