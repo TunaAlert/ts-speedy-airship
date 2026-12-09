@@ -224,8 +224,8 @@ local function update_status(status)
 
   local image = raster_to_nft(raster, "f", "3")
 
-  local im_x = math.floor(((status.x - xmin) * scale + ox) / 2)
-  local im_y = math.floor(((status.z - zmin) * scale + oy) / 3)
+  local im_x = math.floor(((status.x - xmin) * scale + ox) / 2) + 1
+  local im_y = math.floor(((status.z - zmin) * scale + oy) / 3) + 1
 
   local row = image[im_y]
   if row ~= nil then
