@@ -146,6 +146,7 @@ local function draw_arc(raster, cx, cy, angle1, angle2, radius, bit)
   if angle2 < angle1 then
     angle2 = angle2 + math.pi*2
   end
+  radius = radius + 0.5
   local w = #(raster[1])
   local h = #raster
   local mask = create_raster(w+2, h+2)
