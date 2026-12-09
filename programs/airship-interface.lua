@@ -76,8 +76,8 @@ end
 
 local function draw_line(raster, x1, y1, x2, y2, bit)
   if math.floor(x1) == math.floor(x2) and math.floor(y1) == math.floor(y2) then
-    local x = math.floor(x1)
-    local y = math.floor(y1)
+    local x = math.floor(x1 + 0.5)
+    local y = math.floor(y1 + 0.5)
     if x >= 1 and x <= #(raster[1]) and y >= 1 and y <= #raster then
       raster[y][x] = bit
     end
@@ -88,20 +88,20 @@ local function draw_line(raster, x1, y1, x2, y2, bit)
   if math.abs(dx) >= math.abs(dy) then
     local xs, xe, ys, ye
     if x1 < x2 then
-      xs = math.floor(x1)
-      xe = math.floor(x2)
-      ys = math.floor(y1)
-      ye = math.floor(y2)
+      xs = math.floor(x1 + 0.5)
+      xe = math.floor(x2 + 0.5)
+      ys = math.floor(y1 + 0.5)
+      ye = math.floor(y2 + 0.5)
     else
-      xs = math.floor(x2)
-      xe = math.floor(x1)
-      ys = math.floor(y2)
-      ye = math.floor(y1)
+      xs = math.floor(x2 + 0.5)
+      xe = math.floor(x1 + 0.5)
+      ys = math.floor(y2 + 0.5)
+      ye = math.floor(y1 + 0.5)
     end
     local m = 1.0 * dy / dx
     local b = ys - xs * m
     for x = math.max(xs, 1), math.min(xe, #(raster[1])), 1 do
-      local y = math.floor(m * x + b)
+      local y = math.floor(m * x + b + 0.5)
       if y >= 1 and y <= #raster then
         raster[y][x] = bit
       end
@@ -109,20 +109,20 @@ local function draw_line(raster, x1, y1, x2, y2, bit)
   else
     local xs, xe, ys, ye
     if y1 < y2 then
-      xs = math.floor(x1)
-      xe = math.floor(x2)
-      ys = math.floor(y1)
-      ye = math.floor(y2)
+      xs = math.floor(x1 + 0.5)
+      xe = math.floor(x2 + 0.5)
+      ys = math.floor(y1 + 0.5)
+      ye = math.floor(y2 + 0.5)
     else
-      xs = math.floor(x2)
-      xe = math.floor(x1)
-      ys = math.floor(y2)
-      ye = math.floor(y1)
+      xs = math.floor(x2 + 0.5)
+      xe = math.floor(x1 + 0.5)
+      ys = math.floor(y2 + 0.5)
+      ye = math.floor(y1 + 0.5)
     end
     local m = 1.0 * dx / dy
     local b = xs - ys * m
     for y = math.max(ys, 1), math.min(ye, #raster), 1 do
-      local x = math.floor(m * y + b)
+      local x = math.floor(m * y + b + 0.5)
       if x >= 1 and x <= #(raster[y]) then
         raster[y][x] = bit
       end
@@ -135,11 +135,11 @@ local function draw_arc(raster, cx, cy, angle1, angle2, radius, bit)
   local radians = (angle2 - angle1 + math.pi*2) % (math.pi*2)
   local steps = math.ceil(radians / (math.pi / radius))
   local step_size = radians / steps
-  lx = cx + math.sin(angle1) * radius
-  ly = cy - math.cos(angle1) * radius
+  lx = cx + 0.5 + math.sin(angle1) * radius
+  ly = cy + 0.5 - math.cos(angle1) * radius
   for i = 2, steps do
-    tx = cx + math.sin(angle1 + step_size * i) * radius
-    ty = cy - math.cos(angle1 + step_size * i) * radius
+    tx = cx + 0.5 + math.sin(angle1 + step_size * i) * radius
+    ty = cy + 0.5 - math.cos(angle1 + step_size * i) * radius
     draw_line(raster, lx, ly, tx, ty, bit)
     lx = tx
     ly = ty
