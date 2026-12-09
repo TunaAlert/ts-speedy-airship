@@ -3,7 +3,7 @@ local json = require("/programs/api/json")
 
 local wired_modem = peripheral.wrap("front")
 local id = os.getComputerID()
-local interface_id = 29
+local interface_id = 27
 
 local turn_radius = 230
 local breaking_distance = 66
