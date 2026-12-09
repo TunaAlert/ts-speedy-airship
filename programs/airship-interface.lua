@@ -126,13 +126,9 @@ local function draw_line(raster, x1, y1, x2, y2, bit)
 end
 
 local function draw_arc(raster, cx, cy, angle1, angle2, radius, bit)
-  angle1 = angle1 % math.pi*2
-  angle2 = angle2 % math.pi*2
-
   if angle2 < angle1 then
     angle2 = angle2 + math.pi*2
   end
-
   radius = radius + 0.5
   local w = #(raster[1])
   local h = #raster
@@ -158,7 +154,7 @@ local function draw_arc(raster, cx, cy, angle1, angle2, radius, bit)
       if ang < angle1 then
         ang = ang + math.pi * 2
       end
-      if mask[y+1][x+1] == 1 and ang <= angle2 then
+      if mask[y+1][x+1] == 1 and ang >= angle1 and ang <= angle2 then
         if mask[y+1][x] == 0 or mask[y+1][x+2] == 0 or mask[y][x+1] == 0 or mask[y+2][x+1] == 0 then
           raster[y][x] = bit
         end
